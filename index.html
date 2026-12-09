@@ -150,6 +150,7 @@ button.row.shop:first-child{border-top:0}
 .mbody{padding:0 0 14px 66px;font-size:15px}
 .mbody .ing{margin-top:6px}
 .meals-bare{padding:6px 4px 0}
+.sess-home summary::after{display:none}
 </style>
 </head>
 <body>
@@ -363,7 +364,7 @@ function renderHome(){
   else mealsH=card('<p class="sub">Coche plus d\'aliments dans Cuisine pour voir tes repas.</p>');
   $('#v-home').innerHTML=`<div class="wk-bare">${st}</div>
   ${toast?card(`<b>C'est l'heure de ta séance</b><p class="small">${esc(S.rem.msg)}</p>`):''}
-  ${s?`<details class="glass"><summary><div><span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span><h3 class="big">${esc(s.title)}</h3><p class="small">${S.done[key]?'Faite, bravo':s.lines.length-1+' exercices · '+esc(s.meta)}</p></div></summary>${exList(s)}${doneBtn(todayIdx)}</details>`:card(`<span class="tag c">Repos actif</span><h3 class="big">Récupère</h3><p class="small">Marche 30 min, mobilité 10 min</p>`)}
+  ${s?`<details class="glass sess-home"><summary><div><span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span><h3 class="big">${esc(s.title)}</h3><p class="small">${S.done[key]?'Faite, bravo':s.lines.length-1+' exercices · '+esc(s.meta)}</p></div></summary>${exList(s)}${doneBtn(todayIdx)}</details>`:card(`<span class="tag c">Repos actif</span><h3 class="big">Récupère</h3><p class="small">Marche 30 min, mobilité 10 min</p>`)}
   ${mealsH}`}
 function renderSport(){const W=week(),s=W[selDay];
   $('#v-sport').innerHTML=`<p class="date">${W.filter(Boolean).length} séances prévues cette semaine</p><h1>Sport</h1>
@@ -479,7 +480,7 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='10';
+const APPV='11';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
