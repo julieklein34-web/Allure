@@ -31,7 +31,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system
 body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:radial-gradient(38% 30% at 12% 8%,color-mix(in srgb,var(--acc) 38%,transparent),transparent 70%),radial-gradient(36% 30% at 92% 28%,color-mix(in srgb,var(--acc2) 32%,transparent),transparent 70%),radial-gradient(40% 32% at 40% 92%,color-mix(in srgb,#bf5af2 26%,transparent),transparent 70%)}
 button,input,select{font:inherit;color:inherit}
 .app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 120px) max(16px,env(safe-area-inset-left,0px))}
-.date{color:var(--mute);font-size:15px;font-weight:600;margin:0}
+.date{display:none}
 h1{font-size:34px;line-height:1.12;font-weight:700;letter-spacing:.01em;margin:2px 0 16px}
 h2{font-size:22px;font-weight:700;margin:26px 4px 10px}
 h3{font-size:17px;font-weight:600;margin:0}
@@ -465,7 +465,7 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='4';
+const APPV='5';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
