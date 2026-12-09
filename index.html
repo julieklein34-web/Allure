@@ -117,22 +117,17 @@ nav.tabbar svg,.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-
 @media(prefers-reduced-motion:no-preference){.ring-p{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}}
 @media(max-width:380px){.rings{grid-template-columns:100px minmax(0,1fr)}.rings svg{width:100px;height:100px}h1{font-size:30px}}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.strip button{border:0;background:none;display:grid;justify-items:center;gap:5px;padding:6px 0 8px;cursor:pointer;border-radius:16px;min-height:44px}
-.strip button[aria-pressed=true]{background:var(--fill)}
+.strip button{border:0;background:none;border-radius:16px;padding:6px 0 8px;cursor:pointer;display:grid;justify-items:center;gap:2px;min-height:64px}
 .strip small{font-size:12px;color:var(--mute);font-weight:600}
-.strip b{font-size:13px;color:var(--mute);font-weight:600}
-.strip .today small,.strip .today b{color:var(--ink);font-weight:700}
-.strip .o{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;box-sizing:border-box}
-.strip .o svg,.box svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.strip .done .o{background:var(--acc);color:var(--onacc)}
-.strip .miss .o{border:2.5px solid var(--red);color:var(--red)}
-.strip .todo .o{border:2.5px solid var(--acc2)}
-.strip .today.todo .o{background:color-mix(in srgb,var(--acc2) 25%,transparent)}
-.strip .rest .o::after{content:"";width:12px;height:3px;border-radius:2px;background:var(--sep)}
+.strip b{font-size:18px;font-weight:600;width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
+.strip button[aria-pressed=true] b{background:var(--ink);color:var(--bg)}
+.strip .today small{color:var(--acc)}
+.strip .dot{width:6px;height:6px;border-radius:50%}
+.strip .todo .dot{background:var(--acc2)}.strip .done .dot{background:var(--acc)}.strip .miss .dot{background:var(--red)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px;padding:0 4px}
 .legend span{display:flex;align-items:center;gap:6px}
 .k{width:10px;height:10px;border-radius:50%;display:inline-block}
-.k.done{background:var(--acc)}.k.miss{border:2px solid var(--red)}.k.todo{border:2px solid var(--acc2)}
+.k.done{background:var(--acc)}.k.miss{background:var(--red)}.k.todo{background:var(--acc2)}
 .meal-d summary .meal{flex:1;border:0;padding:0}
 .meal-d{padding:12px 14px}
 button.row.shop{width:100%;background:none;border:0;border-top:.5px solid var(--sep);cursor:pointer;text-align:left;font:inherit;color:inherit}
@@ -297,7 +292,7 @@ function meals(){
   return DAYS.map((_,d)=>({pd:rot(pd,d),lunch:din[(d+6)%7],din:din[d]}));
 }
 const LOOK={poulet:['#e6bf86','chunk'],dinde:['#edd3ae','slab'],boeuf:['#7a3b26','dot'],saumon:['#ef8558','slab'],thon:['#c2564b','chunk'],cabillaud:['#f6f0e6','slab'],crevettes:['#f49a7a','round'],oeufs:['#fff7de','egg'],tofu:['#f1e2bf','chunk'],tempeh:['#b98a4e','chunk'],lentilles:['#e07b39','dot'],poischiches:['#e5c07b','dot'],haricotsrouges:['#8a2c2c','dot'],skyr:['#fbfaf6','base'],feta:['#fbf8ef','chunk'],mozzarella:['#fffdf2','round'],parmesan:['#f1df9c','strip'],riz:['#fbfaf2','dot'],pates:['#e6c475','strip'],quinoa:['#e6d3a2','dot'],patatedouce:['#ec8a3a','chunk'],pdt:['#f0d593','chunk'],avoine:['#e2cd9a','dot'],pain:['#c58b4e','slab'],semoule:['#efd794','dot'],tortillas:['#ead097','slab'],brocoli:['#3f8f3a','floret'],epinards:['#2f6b2b','leaf'],courgette:['#86b350','round'],poivron:['#d9342b','strip'],tomate:['#e0412f','round'],carotte:['#f08c24','strip'],champignons:['#c4a274','round'],oignon:['#b77fa8','strip'],avocat:['#9cc25a','leaf'],haricotsverts:['#4f9a3c','strip'],choufleur:['#f2ecd9','floret'],salade:['#8cc66a','leaf'],concombre:['#bfdc8f','round'],aubergine:['#5b3a5e','round'],banane:['#f6e08a','round'],fruitsrouges:['#b3243c','dot'],pomme:['#d8e27a','chunk'],mangue:['#f7b733','chunk'],citron:['#f5e04a','leaf'],cacahuete:['#b97a3c','drizzle'],amandes:['#c99a6b','leaf'],coco:['#f7f3ea','drizzle'],curry:['#e2a72e','base'],soja:['#4a2a1a','drizzle'],pesto:['#5f8a2a','drizzle'],miel:['#e9a92a','drizzle'],chocolat:['#3b2418','dot']};
-function plate(r){
+function plate(r){return '';
   let s=r.i*9301+49297;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   const cx=100,cy=52,R=46;let g=`<ellipse cx="${cx+4}" cy="${cy+8}" rx="66" ry="44" fill="#000" opacity=".14"/><ellipse cx="${cx}" cy="${cy}" rx="64" ry="44" fill="#fbfaf7"/><ellipse cx="${cx}" cy="${cy}" rx="${R+4}" ry="${(R+4)*.66}" fill="#eeeae3"/>`;
   const items=r.ing.filter(x=>LOOK[x]);const base=items.find(x=>LOOK[x][1]==='base')||(r.ing.includes('haricotsrouges')&&r.ing.includes('tomate')?'tomate':r.ing.includes('lentilles')&&r.ing.includes('coco')?'lentilles':null);
@@ -335,7 +330,7 @@ function dayState(d,s){if(!s)return'rest';if(S.done[wkKey+'-'+d])return'done';if
   const dd=new Date(now);dd.setDate(now.getDate()-todayIdx+d);dd.setHours(23,59,59);return dd.getTime()<S.start?'rest':'miss'}
 function strip(sel){const W=week();const mon=new Date(now);mon.setDate(mon.getDate()-todayIdx);let c={done:0,miss:0,todo:0};
   const cells=DAYS.map((dn,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);const st=dayState(i,W[i]);if(st!=='rest')c[st]++;
-    return`<button data-day="${i}" class="${st}${i===todayIdx?' today':''}" ${sel?`aria-pressed="${i===selDay}"`:''} aria-label="${dn} ${({done:'séance faite',miss:'séance manquée',todo:'séance prévue',rest:'repos'})[st]}"><small>${dn[0]}</small><span class="o">${st==='done'?CHECK:st==='miss'?CROSS:''}</span><b>${dt.getDate()}</b></button>`}).join('');
+    return`<button data-day="${i}" class="${st}${i===todayIdx?' today':''}" aria-pressed="${i===(sel?selDay:todayIdx)}" aria-label="${dn} ${({done:'séance faite',miss:'séance manquée',todo:'séance prévue',rest:'repos'})[st]}"><small>${dn[0]}</small><b>${dt.getDate()}</b><i class="dot"></i></button>`}).join('');
   return{html:`<div class="strip">${cells}</div><div class="legend"><span><i class="k done"></i>${c.done} faite${c.done>1?'s':''}</span><span><i class="k miss"></i>${c.miss} manquée${c.miss>1?'s':''}</span><span><i class="k todo"></i>${c.todo} à venir</span></div>`,c}}
 const SLOTT=[['pd','Petit-déjeuner',8,0,.25],['lunch','Déjeuner',12,30,.375],['din','Dîner',19,30,.375]];
 function upcoming(n){const M=meals();if(!M)return[];const out=[];
@@ -470,7 +465,7 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='3';
+const APPV='4';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
