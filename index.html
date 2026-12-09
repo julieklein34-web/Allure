@@ -149,6 +149,7 @@ button.row.shop:first-child{border-top:0}
 .mrow.past{opacity:.5}
 .mbody{padding:0 0 14px 66px;font-size:15px}
 .mbody .ing{margin-top:6px}
+.meals-bare{padding:6px 4px 0}
 </style>
 </head>
 <body>
@@ -356,9 +357,9 @@ function renderHome(){
   const[h,m]=S.rem.t.split(':').map(Number);const due=new Date(now);due.setHours(h,m,0,0);
   const toast=s&&S.rem.days.includes(todayIdx)&&now>=due&&!S.done[key];
   const st=strip(false).html.replace(/<div class="legend">[\s\S]*$/,'');
-  let mealsH='';if(M){const nx=upcoming(1)[0];mealsH=card(SLOTT.map(([k,l,hh,mi,sh])=>{const r=M[todayIdx][k];if(!r)return'';const t=new Date(now);t.setHours(hh,mi,0,0);
+  let mealsH='';if(M){const nx=upcoming(1)[0];mealsH='<div class="meals-bare">'+SLOTT.map(([k,l,hh,mi,sh])=>{const r=M[todayIdx][k];if(!r)return'';const t=new Date(now);t.setHours(hh,mi,0,0);
     const isNext=nx&&nx.i===0&&nx.k===k,past=t.getTime()+90*6e4<now.getTime(),p=portion(r,sh);
-    return`<details class="mrow${isNext?' next':''}${past?' past':''}"><summary><time>${hm(t)}</time><span><b>${esc(r.n)}</b><small>${l}${k==='lunch'?' · restes':''} · ${Math.round(r.kcal*p)} kcal</small></span></summary><div class="mbody"><p>${esc(r.how)}</p><div class="ing">${r.ing.map(x=>`<span class="${S.foods.includes(x)?'':'no'}">${esc(NAME[x])}</span>`).join('')}</div><p class="small" style="margin-top:6px">Portion × ${num(p)} · ${Math.round(r.prot*p)} g de protéines</p></div></details>`}).join(''),'meals')}
+    return`<details class="mrow${isNext?' next':''}${past?' past':''}"><summary><time>${hm(t)}</time><span><b>${esc(r.n)}</b><small>${l}${k==='lunch'?' · restes':''} · ${Math.round(r.kcal*p)} kcal</small></span></summary><div class="mbody"><p>${esc(r.how)}</p><div class="ing">${r.ing.map(x=>`<span class="${S.foods.includes(x)?'':'no'}">${esc(NAME[x])}</span>`).join('')}</div><p class="small" style="margin-top:6px">Portion × ${num(p)} · ${Math.round(r.prot*p)} g de protéines</p></div></details>`}).join('')+'</div>'}
   else mealsH=card('<p class="sub">Coche plus d\'aliments dans Cuisine pour voir tes repas.</p>');
   $('#v-home').innerHTML=`<div class="wk-bare">${st}</div>
   ${toast?card(`<b>C'est l'heure de ta séance</b><p class="small">${esc(S.rem.msg)}</p>`):''}
@@ -478,7 +479,7 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='8';
+const APPV='9';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
