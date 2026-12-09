@@ -349,7 +349,7 @@ function renderHome(){
   <h2>Entraînement du jour</h2>
   ${s?`<details class="glass"><summary><div><span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span><h3 class="big">${esc(s.title)}</h3><p class="small">${S.done[wkKey+'-'+todayIdx]?'Faite, bravo':'Touche pour voir le détail'}</p></div></summary>${exList(s)}${doneBtn(todayIdx)}</details>`:restCard()}
   <h2>Prochain repas</h2>
-  ${nx?card(`${plate(nx.r)}<span class="tag">${dayLbl(nx.i,nx.d)} · ${nx.l} · ${hm(nx.t)}</span><h3 class="big">${esc(nx.r.n)}${nx.k==='lunch'?' <span class="small">(restes)</span>':''}</h3><p class="sub" style="margin-top:4px">${esc(nx.r.how)}</p><div class="nums"><span>Portion <b>× ${num(portion(nx.r,nx.sh))}</b></span><span><b>${Math.round(nx.r.kcal*portion(nx.r,nx.sh))}</b> kcal</span><span><b>${Math.round(nx.r.prot*portion(nx.r,nx.sh))} g</b> prot.</span></div><a class="btn ghost" href="#food" style="text-decoration:none">Voir les prochains repas</a>`,'rcard'):card('<p class="sub">Coche plus d\'aliments dans Cuisine pour voir tes repas.</p>')}`}
+  ${nx?card(`${plate(nx.r)}<span class="tag">${dayLbl(nx.i,nx.d)} · ${nx.l} · ${hm(nx.t)}</span><h3 class="big">${esc(nx.r.n)}${nx.k==='lunch'?' <span class="small">(restes)</span>':''}</h3><p class="sub" style="margin-top:4px">${esc(nx.r.how)}</p><div class="nums"><span>Portion <b>× ${num(portion(nx.r,nx.sh))}</b></span><span><b>${Math.round(nx.r.kcal*portion(nx.r,nx.sh))}</b> kcal</span><span><b>${Math.round(nx.r.prot*portion(nx.r,nx.sh))} g</b> prot.</span></div>`,'rcard'):card('<p class="sub">Coche plus d\'aliments dans Cuisine pour voir tes repas.</p>')}`}
 
 function renderSport(){const W=week(),s=W[selDay];
   $('#v-sport').innerHTML=`<p class="date">${W.filter(Boolean).length} séances prévues cette semaine</p><h1>Sport</h1>
@@ -465,7 +465,7 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='5';
+const APPV='6';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
