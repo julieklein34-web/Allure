@@ -367,6 +367,36 @@ body:not([data-v=food]) #futGhost{display:none}
 .fnote{font-size:13px;color:var(--mute);margin:8px 16px 0}
 .frow .small{font-size:13px;color:var(--mute)}
 .fbk:not([hidden])+#sheet-t{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.onb{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.onb::before{content:"";position:absolute;inset:0;background:radial-gradient(150% 60% at 50% -10%,light-dark(rgba(255,255,255,.6),rgba(255,255,255,.055)),transparent 72%);pointer-events:none}
+.ob-in0{flex:1;overflow-y:auto;width:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 20px;position:relative}
+.ob-top{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.ob-prog{flex:1;display:flex;gap:4px}.ob-prog i{flex:1;height:3px;border-radius:2px;background:var(--fill);transition:background .3s}.ob-prog i.f{background:var(--acc)}
+.ob-x::before{transform:none!important;width:12px!important;height:12px!important;border:0!important;margin:0!important;background:linear-gradient(45deg,transparent 45%,currentColor 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45% 55%,transparent 55%)}
+.ob-q{font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.2;margin:0 2px 8px}
+.ob-s{color:var(--mute);font-size:15px;margin:0 2px 22px}
+.ob-c{display:grid;gap:10px;margin-top:18px}
+.ob-o{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:0;font:inherit;font-size:17px;color:var(--ink);background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.055));border-radius:16px;padding:16px;cursor:pointer;transition:background .2s,box-shadow .2s}
+.ob-o small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.ob-o.on{background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.ob-o .rd{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--sep);flex:none;transition:border .2s}.ob-o.on .rd{border:6px solid var(--acc)}
+.ob-num{text-align:center;margin:44px 0 10px;display:flex;justify-content:center;align-items:baseline;gap:8px}
+.ob-num b{font-size:72px;font-weight:300;letter-spacing:-2px;font-variant-numeric:tabular-nums}.ob-num small{font-size:22px;color:var(--mute)}
+.ob-rw{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
+.ob-rw::after{content:"";position:absolute;left:50%;top:-6px;height:46px;width:2.5px;margin-left:-1px;border-radius:2px;background:var(--acc);pointer-events:none}
+.ob-rw::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--bg),transparent 30%,transparent 70%,var(--bg))}
+.ob-rul{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}.ob-rul::-webkit-scrollbar{display:none}
+.ob-in{display:flex;width:max-content}.ob-in>i{flex:0 0 50vw}
+.ob-tk{position:relative;height:62px;flex:none;background-image:repeating-linear-gradient(90deg,light-dark(rgba(0,0,0,.45),rgba(255,255,255,.5)) 0 1.5px,transparent 1.5px 100px),repeating-linear-gradient(90deg,light-dark(rgba(0,0,0,.2),rgba(255,255,255,.2)) 0 1px,transparent 1px 10px);background-size:100% 34px,100% 20px;background-repeat:no-repeat}
+.ob-tk span{position:absolute;top:40px;transform:translateX(-50%);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ob-h{text-align:center;color:var(--mute);font-size:13px;margin-top:4px}
+.ob-cta{width:100%;max-width:520px;margin:0 auto;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 16px);position:relative}
+.ob-cta .btn{width:100%;margin:0}
+.ob-rl{text-align:center;color:var(--mute);font-size:14px;margin-top:10px}
+.ob-big{text-align:center;font-size:36px;font-weight:700;letter-spacing:-.8px;margin:4px 0}
+.ob-rs{text-align:center;color:var(--mute);font-size:14.5px;margin:2px 8px}
+.ob-fig{height:210px;margin-top:22px}
 </style>
 </head>
 <body>
@@ -380,6 +410,7 @@ body:not([data-v=food]) #futGhost{display:none}
   <section id="v-me" hidden></section>
 </main></div>
 <div class="player" id="player" hidden></div>
+<div class="onb" id="onb" hidden></div>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-h"><button id="sheet-back" class="fbk" data-fback="1" aria-label="Retour" hidden></button><b id="sheet-t">Réglages sport</b><button class="btn inline" data-act="sheet">OK</button></div><div id="sheet-body"></div><div id="sheet-food" hidden></div><div id="sheet-me" hidden></div></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 <nav class="tabbar" id="tabs">
@@ -478,27 +509,33 @@ const wkKey=(()=>{const d=new Date(now);d.setDate(d.getDate()-todayIdx);return d
 function plan(){
   const {sex,age,h,w,tw,goal,lvl,n}=S;const bmiT=tw/((h/100)**2);
   const bmr=10*w+6.25*h-5*age+(sex==='h'?5:-161);const tdee=bmr*(1.375+.05*(n-2));
-  let kcal=goal==='gras'?Math.max(tdee*.8,sex==='h'?1500:1200):goal==='muscle'?tdee*1.1:tdee;
-  const prot=Math.round(w*(goal==='gras'?2:1.8));kcal=Math.round(kcal/10)*10;
+  const ob=S.obj||'poids';const adh=[.85,.93,1,1][S.sleep??2]*(1+.04*Math.min(S.act??1,2));
+  let kcal=ob==='poids'?Math.max(tdee*.8,sex==='h'?1500:1200):ob==='muscle'?tdee*1.1:ob==='ferme'?Math.max(tdee*.92,sex==='h'?1600:1300):tdee;
+  const prot=Math.round(w*(ob==='poids'||ob==='ferme'?2:1.8));kcal=Math.round(kcal/10)*10;
   const P={kcal,prot,series:[],unit:'kg'};
-  if(goal==='gras'){
+  if(ob==='poids'){
     if(tw>=w)return{...P,msg:'Ton poids cible est au-dessus de ton poids actuel. Choisis « Prendre du muscle » pour cet objectif.'};
     if(bmiT<18.5)return{...P,msg:'Ce poids cible correspond à un IMC sous 18,5, considéré comme trop bas. Vise plutôt un objectif de force, d\'endurance ou de tour de taille, et parles-en à un médecin si tu as un doute.'};
-    const f={2:.75,3:.9,4:1,5:1.05,6:1.05}[n];let v=w,k=0;P.series.push(v);
+    const f={2:.75,3:.9,4:1,5:1.05,6:1.05}[n]*adh*(S.bf>=2?1.1:1);let v=w,k=0;P.series.push(v);
     while(v>tw&&k<156){v=Math.max(tw,v-v*.0075*f);k++;P.series.push(v)}
     P.weeks=k;P.label=`Objectif ${tw} kg`;
-  }else if(goal==='muscle'){
+  }else if(ob==='muscle'){
     if(tw<=w)return{...P,msg:'Pour prendre du muscle, indique un poids cible supérieur à ton poids actuel.'};
-    const m={deb:1,int:.5,av:.25}[lvl]*(sex==='h'?1:.5)*({2:.8,3:.95}[n]||1)/4.33;
+    const m={deb:1,int:.5,av:.25}[lvl]*(sex==='h'?1:.5)*({2:.8,3:.95}[n]||1)*adh/4.33;
     P.weeks=Math.min(260,Math.ceil((tw-w)/m));for(let k=0;k<=P.weeks;k++)P.series.push(w+m*k);
     P.label=`Objectif ${tw} kg`;
+  }else if(ob==='ferme'||ob==='forme'){
+    const base=(ob==='ferme'?[8,12,16,20]:[6,8,10,12])[S.bf??1];
+    const T=Math.max(4,Math.round(base*Math.sqrt(3/n)/adh*(S.act>=2?.85:1)*({deb:1,int:.9,av:.85}[lvl])));
+    P.weeks=T;P.unit='%';for(let k=0;k<=T;k++){const x=k/T;P.series.push(100*x*x*(3-2*x))}
+    P.label=ob==='ferme'?'Objectif raffermir':'Objectif forme';
   }else{
     const d=+S.run;const T={deb:{5:9,10:16,21:28},int:{5:4,10:8,21:14},av:{5:2,10:4,21:10}}[lvl][d];
     const st=Math.min({deb:1.5,int:5,av:10}[lvl],d*.6);P.weeks=T;P.unit='km';
     for(let k=0;k<=T;k++)P.series.push(st+(d-st)*Math.pow(k/T,.85));
     P.label=d===21?'Objectif semi-marathon':`Objectif ${d} km`;
   }
-  P.end=new Date(now.getTime()+P.weeks*7*864e5);return P;
+  P.end=new Date(now.getTime()+P.weeks*7*864e5);P.lo=Math.max(1,Math.round(P.weeks*.8));P.hi=Math.round(P.weeks*1.3);return P;
 }
 
 const avail=req=>req.every(r=>S.eq.includes(r)||S.eq.includes('salle'));
@@ -588,6 +625,9 @@ function plate(r){return '';
 }
 function nextRem(){const[h,m]=S.rem.t.split(':').map(Number);for(let i=0;i<8;i++){const d=new Date(now);d.setDate(d.getDate()+i);d.setHours(h,m,0,0);const di=(d.getDay()+6)%7;if(S.rem.days.includes(di)&&d>now)return{d,di}}return null}
 if(!S.start){S.start=Date.now()}
+if(!S.obj)S.obj={gras:'poids',muscle:'muscle',course:'course'}[S.goal]||'poids';
+['act','exp','sleep','bf'].forEach((k,i)=>{if(S[k]===undefined)S[k]=[1,0,2,1][i]});
+function syncGoal(){S.goal={poids:'gras',ferme:'muscle',muscle:'muscle',course:'course',forme:'gras'}[S.obj]||'gras'}syncGoal();
 if(!S.shop)S.shop={};
 let selDay=todayIdx,seg=null,filt='all',img=null,cro=null;
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',CROSS='<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>';
@@ -755,7 +795,7 @@ function renderProgress(){
   ${card(`<div class="lbl">Le mot du coach</div><b style="font-size:19px;display:block;margin:4px 0 6px">${esc(t[0])}</b><p>${esc(t[1])}</p>${t[2]?`<p class="small" style="margin-top:6px">${esc(t[2])}</p>`:''}`)}`;
   if(cro)cro.disconnect();const ch=$('#chart');if(ch){cro=new ResizeObserver(()=>drawChart(P));cro.observe(ch)}
   drawPhotos()}
-function drawChart(P){const box=$('#chart');if(!box)return;const svg=box.querySelector('svg');const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+function drawChart(P,id){const box=$('#'+(id||'chart'));if(!box)return;const svg=box.querySelector('svg');const W=box.clientWidth,H=box.clientHeight;if(!W)return;
   const L=8,Rr=8,T=24,B=22,v=P.series,n=v.length-1;let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo)*.2||1;lo-=pad;hi+=pad;
   const x=k=>L+(W-L-Rr)*k/n,y=val=>T+(H-T-B)*(1-(val-lo)/(hi-lo));
   const line=v.map((val,k)=>`${k?'L':'M'}${x(k).toFixed(1)},${y(val).toFixed(1)}`).join('');
@@ -763,8 +803,8 @@ function drawChart(P){const box=$('#chart');if(!box)return;const svg=box.querySe
   [0,.5,1].forEach(f=>{const yy=T+(H-T-B)*f;g+=`<line x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}" stroke="var(--sep)"/>`});
   g+=`<path d="${line}L${x(n)},${H-B}L${x(0)},${H-B}Z" fill="url(#ga)"/><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
   const a=v[0],z=v[n];const up=z>a;
-  g+=`<circle cx="${x(0)}" cy="${y(a)}" r="4.5" fill="var(--acc)"/><text x="${x(0)}" y="${y(a)+(up?16:-10)}">${num(+a.toFixed(1))} ${P.unit}</text>`;
-  g+=`<circle cx="${x(n)}" cy="${y(z)}" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/><text x="${x(n)}" y="${y(z)+(up?-12:18)}" text-anchor="end">${num(+z.toFixed(1))} ${P.unit}</text>`;
+  g+=`<circle cx="${x(0)}" cy="${y(a)}" r="4.5" fill="var(--acc)"/><text x="${x(0)}" y="${y(a)+(up?16:-10)}">${P.unit==='%'?'Départ':num(+a.toFixed(1))+' '+P.unit}</text>`;
+  g+=`<circle cx="${x(n)}" cy="${y(z)}" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/><text x="${x(n)}" y="${y(z)+(up?-12:18)}" text-anchor="end">${P.unit==='%'?'Objectif':num(+z.toFixed(1))+' '+P.unit}</text>`;
   g+=`<text x="${L}" y="${H-4}">Aujourd'hui</text><text x="${W-Rr}" y="${H-4}" text-anchor="end">Semaine ${n}</text>`;svg.innerHTML=g}
 
 function renderMe(){const nr=nextRem(),W=week();
@@ -772,11 +812,11 @@ function renderMe(){const nr=nextRem(),W=week();
   const inp=(k,u,st=1)=>`<input data-k="${k}" type="number" inputmode="decimal" step="${st}" value="${S[k]}" aria-label="${u}">`;
   $('#sheet-me').innerHTML=`<p class="small" style="margin:0 4px">Tes réglages restent sur ton téléphone.</p>
   <h2>Objectif</h2>${card(`<div class="rows" style="margin:0">
-   <label class="row"><span>Objectif</span>${sel('goal',[['gras','Perdre du gras'],['muscle','Prendre du muscle'],['course','Courir']])}</label>
-   <label class="row" id="r-tw" ${S.goal==='course'?'hidden':''}><span>Poids cible (kg)</span>${inp('tw','Poids cible',.5)}</label>
-   <label class="row" id="r-run" ${S.goal!=='course'?'hidden':''}><span>Distance</span>${sel('run',[['5','5 km'],['10','10 km'],['21','Semi-marathon']])}</label>
+   <label class="row"><span>Objectif</span>${sel('obj',OBJ.map(o=>[o[0],o[1]]))}</label>
+   <label class="row" id="r-tw" ${S.obj==='poids'||S.obj==='muscle'?'':'hidden'}><span>Poids cible (kg)</span>${inp('tw','Poids cible',.5)}</label>
+   <label class="row" id="r-run" ${S.obj!=='course'?'hidden':''}><span>Distance</span>${sel('run',[['5','5 km'],['10','10 km'],['21','Semi-marathon']])}</label>
    <label class="row"><span>Niveau</span>${sel('lvl',[['deb','Débutant'],['int','Intermédiaire'],['av','Confirmé']])}</label>
-   <label class="row"><span>Séances / semaine <b class="nv">${S.n}</b></span><input data-k="n" type="range" min="2" max="6" value="${S.n}"></label></div>`)}
+   <label class="row"><span>Séances / semaine <b class="nv">${S.n}</b></span><input data-k="n" type="range" min="2" max="6" value="${S.n}"></label></div><button class="btn ghost" data-ob="open">Refaire le questionnaire</button>`)}
   <h2>Toi</h2>${card(`<div class="rows" style="margin:0">
    <label class="row"><span>Sexe</span>${sel('sex',[['h','Homme'],['f','Femme']])}</label>
    <label class="row"><span>Âge</span>${inp('age','Âge')}</label>
@@ -804,7 +844,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id&&/^ex-/.test(t.id))return;
   if(t.id==='pweek'){S.photoW=+t.value;$('#pw').textContent=S.photoW;$('#c1cap').textContent='Semaine '+S.photoW;drawPhotos();save();return}
   const k=t.dataset.k;if(!k)return;let v=t.value;if(['age','h','w','tw','n'].includes(k)){v=parseFloat(v);if(!isFinite(v))return}
-  S[k]=v;document.querySelectorAll('.nv').forEach(b=>b.textContent=S.n);const rt=$('#r-tw'),rr=$('#r-run');if(rt){rt.hidden=S.goal==='course';rr.hidden=S.goal!=='course'}
+  S[k]=v;document.querySelectorAll('.nv').forEach(b=>b.textContent=S.n);if(k==='obj')syncGoal();const rt=$('#r-tw'),rr=$('#r-run');if(rt){rt.hidden=!(S.obj==='poids'||S.obj==='muscle');rr.hidden=S.obj!=='course'}
   renderAll(t.closest('#v-sport')?'sport':'me')});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.fix!==undefined){S.fix=S.fix||{};S.fix[t.dataset.fix]=t.value||'';renderAll();return}
@@ -939,13 +979,63 @@ scr.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.cli
 scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!=='h')return;const dx=e.changedTouches[0].clientX-g.x;const sec=$('#v-'+curV);
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='74';
+const APPV='75';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
+
+const OBJ=[['poids','Perdre du poids','Affiner ta silhouette'],['ferme','Me raffermir','Tonifier sans forcément maigrir'],['muscle','Prendre du muscle','Plus de force et de volume'],['course','Courir','5 km, 10 km ou semi-marathon'],['forme','Être en forme','Plus d\'énergie au quotidien']];
+let ONB=null;
+function onbSteps(){const st=[
+ {k:'obj',q:'Ton objectif, c\'est plutôt…',c:OBJ},
+ {k:'sex',q:'Tu es…',c:[['f','Une femme'],['h','Un homme']]},
+ {k:'age',q:'Ton âge',r:[14,90,1],u:'ans'},
+ {k:'h',q:'Ta taille',r:[130,210,1],u:'cm'},
+ {k:'w',q:'Ton poids actuel',s:'Il reste sur ton téléphone.',r:[35,180,.5],u:'kg'}];
+ if(S.obj==='poids'||S.obj==='muscle')st.push({k:'tw',q:'Le poids que tu vises',s:S.obj==='poids'?'Un objectif réaliste se situe souvent 5 à 10 % sous ton poids actuel.':'Compte environ 0,5 à 1 kg de muscle par mois au début.',r:[35,180,.5],u:'kg'});
+ if(S.obj==='course')st.push({k:'run',q:'Quelle distance ?',c:[['5','5 km'],['10','10 km'],['21','Semi-marathon','21 km']]});
+ st.push({k:'bf',q:'Ta silhouette aujourd\'hui',s:'Pour estimer ton point de départ, sans balance spéciale.',c:[[0,'Plutôt mince','Muscles visibles, peu de gras'],[1,'Moyenne','Ventre plat ou presque'],[2,'Quelques rondeurs','Un peu de ventre et de hanches'],[3,'Plus de rondeurs','Le gras se voit nettement']]},
+ {k:'act',q:'Aujourd\'hui, tu bouges combien ?',s:'Sport compris, sur une semaine normale.',c:[[0,'Presque pas','Assise la plupart du temps'],[1,'Un peu','1 à 2 séances par semaine'],[2,'Régulièrement','3 à 4 séances par semaine'],[3,'Beaucoup','5 séances ou plus']]},
+ {k:'exp',q:'Depuis quand tu fais du sport ?',c:[[0,'Je commence'],[1,'Moins de 6 mois'],[2,'6 mois à 2 ans'],[3,'Plus de 2 ans']]},
+ {k:'sleep',q:'Tu dors combien par nuit ?',s:'Le sommeil joue beaucoup sur les résultats.',c:[[0,'Moins de 6 h'],[1,'6 à 7 h'],[2,'7 à 8 h'],[3,'Plus de 8 h']]},
+ {k:'n',q:'Combien de séances tu peux faire par semaine ?',s:'Sois réaliste : la régularité compte plus que le nombre.',c:[2,3,4,5,6].map(x=>[x,x+' séances'])},
+ {k:'res'});return st}
+function openOnb(){ONB={i:0};$('#onb').hidden=false;renderOnb();$('#onb').animate([{opacity:0},{opacity:1}],{duration:300})}
+function onbSet(k,v){S[k]=v;if(k==='obj'){syncGoal();if(v==='poids'&&S.tw>=S.w)S.tw=Math.round(S.w*.92*2)/2;if(v==='muscle'&&S.tw<=S.w)S.tw=S.w+3}
+ if(k==='exp')S.lvl=['deb','deb','int','av'][v];if(k==='w'&&S.obj==='poids'&&S.tw>=v)S.tw=Math.round(v*.92*2)/2;save()}
+function renderOnb(dir){const el=$('#onb'),st=onbSteps();ONB.i=Math.max(0,Math.min(ONB.i,st.length-1));const s=st[ONB.i],N=st.length-1;
+ const left=ONB.i>0?'<button class="fbk" data-ob="back" aria-label="Retour"></button>':S.onb?'<button class="fbk ob-x" data-ob="close" aria-label="Fermer"></button>':'<span style="width:34px"></span>';
+ let body='',cta='Continuer',act='next';
+ if(s.c)body=`<div class="ob-q">${s.q}</div>${s.s?`<p class="ob-s">${s.s}</p>`:''}<div class="ob-c">${s.c.map(([v,l,sub])=>`<button class="ob-o${String(S[s.k])===String(v)?' on':''}" data-obv="${v}"><span>${l}${sub?`<small>${sub}</small>`:''}</span><i class="rd"></i></button>`).join('')}</div>`;
+ else if(s.r){const[mn,mx,stp]=s.r,T=Math.round((mx-mn)/stp);let lb='';for(let j=0;j<=T;j+=10)lb+=`<span style="left:${j*10}px">${num(+(mn+j*stp).toFixed(1))}</span>`;
+  body=`<div class="ob-q">${s.q}</div>${s.s?`<p class="ob-s">${s.s}</p>`:''}<div class="ob-num"><b id="obn">${num(S[s.k])}</b><small>${s.u}</small></div><div class="ob-rw"><div class="ob-rul" id="obr"><div class="ob-in"><i></i><div class="ob-tk" style="width:${T*10+1}px">${lb}</div><i></i></div></div></div><p class="ob-h">Fais glisser</p>`}
+ else{const P=plan();
+  if(P.msg){body=`<div class="ob-q">Ajustons ton objectif</div><p class="ob-s">${esc(P.msg)}</p>`;cta='Modifier mon objectif';act='fix'}
+  else{const big=S.obj==='poids'||S.obj==='muscle'?`${num(S.w)} → ${num(S.tw)} kg`:S.obj==='course'?(S.run==='21'?'Semi-marathon':S.run+' km'):S.obj==='ferme'?'Silhouette raffermie':'En pleine forme';
+   const mo=d=>d.toLocaleDateString('fr-FR',{month:'long'});const dlo=new Date(now.getTime()+P.lo*7*864e5),dhi=new Date(now.getTime()+P.hi*7*864e5);
+   const rate=S.obj==='poids'?` · environ ${num(Math.round((S.w-S.tw)/P.weeks*10)/10)} kg par semaine`:'';
+   body=`<div class="ob-rl">Ton objectif</div><div class="ob-big">${big}</div><p class="ob-rs">vers le ${P.end.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} · environ ${P.weeks} semaines${rate}</p>
+   <div class="fig ob-fig" id="obchart"><svg aria-label="Projection"></svg></div>
+   <p class="ob-rs" style="margin-top:14px">Fourchette réaliste : entre ${mo(dlo)} et ${mo(dhi)}${dhi.getFullYear()>now.getFullYear()?' '+dhi.getFullYear():''}, selon ta régularité.</p>
+   <p class="ob-rs">${S.n} séances par semaine · ${P.kcal} kcal et ${P.prot} g de protéines par jour</p>`;cta='C\'est parti';act='done'}}
+ el.innerHTML=`<div class="ob-in0"><div class="ob-top">${left}<div class="ob-prog">${Array.from({length:N},(_,j)=>`<i class="${j<=ONB.i?'f':''}"></i>`).join('')}</div></div><div class="ob-body">${body}</div></div><div class="ob-cta"><button class="btn" data-ob="${act}">${cta}</button></div>`;
+ const b=el.querySelector('.ob-body');if(dir)b.animate([{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});
+ if(s.r){const[mn,mx,stp]=s.r,R=$('#obr');R.scrollLeft=(S[s.k]-mn)/stp*10;let tm=null;
+  R.addEventListener('scroll',()=>{let v=mn+Math.round(R.scrollLeft/10)*stp;v=Math.max(mn,Math.min(mx,+v.toFixed(1)));if(v!==S[s.k]){onbSet(s.k,v);$('#obn').textContent=num(v)}
+   clearTimeout(tm);tm=setTimeout(()=>{const x=Math.round(R.scrollLeft/10)*10;if(Math.abs(x-R.scrollLeft)>.5)R.scrollTo({left:x,behavior:'smooth'})},140)},{passive:true})}
+ if(s.k==='res'&&!el.querySelector('.ob-q'))requestAnimationFrame(()=>drawChart(plan(),'obchart'))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ob],[data-obv]');if(!t)return;e.stopImmediatePropagation();
+ if(t.dataset.ob==='open'){$('#sheet').hidden=true;openOnb();return}
+ const st=onbSteps(),s=st[ONB.i];
+ if(t.dataset.obv!==undefined){const v=t.dataset.obv;onbSet(s.k,/^\d+$/.test(v)&&s.k!=='run'?+v:v);t.parentNode.querySelectorAll('.ob-o').forEach(x=>x.classList.toggle('on',x===t));setTimeout(()=>{ONB.i++;renderOnb(1)},230);return}
+ const a=t.dataset.ob;
+ if(a==='back'){ONB.i--;renderOnb(-1)}else if(a==='next'){ONB.i++;renderOnb(1)}
+ else if(a==='fix'){ONB.i=st.findIndex(x=>x.k==='tw'||x.k==='obj');if(st.some(x=>x.k==='tw'))ONB.i=st.findIndex(x=>x.k==='tw');renderOnb(-1)}
+ else if(a==='close'||a==='done'){if(a==='done'){S.onb=1;S.start=Date.now()}save();const el=$('#onb');el.animate([{opacity:1},{opacity:0}],{duration:250}).onfinish=()=>{el.hidden=true;el.innerHTML=''};ONB=null;renderAll()}},true);
 addEventListener('hashchange',route);
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 renderAll();route();
+if(!S.onb)openOnb();
 }
 </script>
 
