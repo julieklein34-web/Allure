@@ -488,7 +488,7 @@ function renderSport(){const W=week();
   const rx=s&&!s.cardio?s.meta.split(',')[0]:'';
   const detail=`<div class="recap">${s?`<div class="rt">${esc(s.title)}</div><p class="sub">${esc(s.dur)}${s.cardio?' · '+esc(s.meta):' · '+(s.lines.length-1)+' exercices'+(/circuit/.test(rx)?' en circuit':'')}</p>${s.cardio?`<p class="rex">${esc(s.lines[1])}</p>`:`<ol class="rexl">${s.lines.slice(1).map(l=>`<li><span>${esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))}</span><em>${esc(rx.replace(/ en circuit/,''))}</em></li>`).join('')}</ol>`}${sst==='before'?'':S.done[key]?`<button class="pbtn ghost" data-done="${key}">${CHECK} Séance faite</button>`:`<button class="obtn" data-play="${selOff}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Commencer</button>`}`:`<div class="rt">Repos</div><p class="sub">Marche 30 min, mobilité 10 min, dors 8 h.</p>`}</div>`;
   const old=$('#tbls');if(jumpToday){sx=null;jumpToday=false}else if(old)sx=old.scrollLeft;
-  $('#plan').innerHTML=`<div class="wnav"><b id="mlbl" class="hid">${monthLbl(dOff(-todayIdx))}</b><span class="wr"><button class="chip" id="gotoday" data-act="today" hidden>Aujourd'hui</button><button class="wb" data-act="sheet" aria-label="Réglages sport"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
+  $('#plan').innerHTML=`<div class="wnav"><b id="mlbl">${monthLbl(dOff(-todayIdx))}</b><span class="wr"><button class="chip" id="gotoday" data-act="today" hidden>Aujourd'hui</button><button class="wb" data-act="sheet" aria-label="Réglages sport"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <div class="tbls" id="tbls">${cols}</div>`;$('#v-sport').innerHTML=detail;
   $('#sheet-body').innerHTML=`<h2>Matériel disponible</h2>${card(`<div class="chips">${Object.entries(EQ).map(([k,v])=>`<button class="chip" data-eq="${k}" aria-pressed="${S.eq.includes(k)}">${v}</button>`).join('')}</div><p class="small" style="margin-top:10px">Sans matériel coché, tout passe au poids du corps.</p>`)}
   <h2>Sports d'endurance</h2>${card(`<div class="chips">${Object.entries(SP).map(([k,v])=>`<button class="chip" data-sp="${k}" aria-pressed="${S.sports.includes(k)}">${v}</button>`).join('')}</div>`)}
@@ -500,7 +500,7 @@ function renderSport(){const W=week();
 function colW(){const tb=$('#tbls'),c=tb&&tb.querySelector('.tc');return c?c.getBoundingClientRect().width+4:1}
 function scrollToOff(o,smooth){const tb=$('#tbls');if(!tb)return;tb.scrollTo({left:(o-RANGE[0])*colW(),behavior:smooth?'smooth':'auto'})}
 function onTblScroll(e){const tb=$('#tbls');if(!tb||(e&&e.target!==tb))return;sx=tb.scrollLeft;const first=Math.round(tb.scrollLeft/colW())+RANGE[0];
-  const md=dOff(first+3),ml=$('#mlbl');ml.textContent=monthLbl(md);ml.classList.toggle('hid',md.getMonth()===now.getMonth()&&md.getFullYear()===now.getFullYear());const vis=first<=0&&first+6>=0;$('#gotoday').hidden=vis}
+  const md=dOff(first+3),ml=$('#mlbl');ml.textContent=monthLbl(md);const vis=first<=0&&first+6>=0;$('#gotoday').hidden=vis}
 
 let PL=null;
 function openPlayer(o){const dt=dOff(o),di=(dt.getDay()+6)%7,se=week()[di];if(!se)return;
@@ -639,7 +639,7 @@ let sw=null;const scr=$('#scroller');
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='30';
+const APPV='31';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
