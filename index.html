@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -186,18 +186,20 @@ button.row.shop:first-child{border-top:0}
 .bi{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
 .bi svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round}
 .bi.d{background:var(--acc);color:var(--onacc)}.bi.m{border:2px solid var(--red);color:var(--red)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+.scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
 
 
-<main class="app">
+<div class="scroller" id="scroller"><main class="app">
   <section id="v-home"></section>
   <section id="v-sport" hidden></section>
   <section id="v-food" hidden></section>
   <section id="v-progress" hidden></section>
   <section id="v-me" hidden></section>
-</main>
+</main></div>
 <input type="file" id="file" accept="image/*" hidden>
 <nav class="tabbar glass" id="tabs">
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg>Accueil</a>
@@ -527,17 +529,18 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(ds.day){selDay=+ds.day;selOff=selDay-todayIdx;if(t.closest('#v-home'))sx=null;if(t.closest('#v-home')){renderSport();location.hash='#sport';return}}
   else if(ds.done){S.done[ds.done]=!S.done[ds.done]}
   else if(ds.act==='reroll')S.seed++;else if(ds.act==='allfood')S.foods=[...ALLF];else if(ds.act==='nofood')S.foods=[];else if(ds.act==='shopreset')S.shop={};else if(ds.act==='sync')S.rem.days=[...SLOTS[S.n]];else return;
-  const y=scrollY;const op=[...document.querySelectorAll('details[open]')].map(d=>d.closest('section').id+[...d.closest('section').querySelectorAll('details')].indexOf(d));
-  renderAll();op.forEach(k=>{const m=k.match(/^(v-\w+?)(\d+)$/);if(m){const d=$('#'+m[1]).querySelectorAll('details')[+m[2]];if(d)d.open=true}});scrollTo(0,y)});
+  const SC=$("#scroller"),y=SC.scrollTop;const op=[...document.querySelectorAll('details[open]')].map(d=>d.closest('section').id+[...d.closest('section').querySelectorAll('details')].indexOf(d));
+  renderAll();op.forEach(k=>{const m=k.match(/^(v-\w+?)(\d+)$/);if(m){const d=$('#'+m[1]).querySelectorAll('details')[+m[2]];if(d)d.open=true}});SC.scrollTop=y});
 document.addEventListener('dragover',e=>{if(e.target.closest('.drop'))e.preventDefault()});
 document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefault();loadFile(e.dataTransfer.files[0])}});
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
-  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='16';
+  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
+const APPV='17';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 renderAll();route();
 }
 </script>
