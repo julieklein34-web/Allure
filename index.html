@@ -349,6 +349,7 @@ body:not([data-v=food]) #futGhost{display:none}
 .rule{border-top:.5px solid var(--sep);padding:12px 0;display:grid;gap:8px}.rule:first-child{border-top:0;padding-top:0}
 .chip.sm{padding:6px 10px;min-height:32px;font-size:14px}
 .exf{display:flex;gap:8px;margin-bottom:8px}.exf input,.exf select{flex:1;background:var(--fill);border:0;border-radius:12px;padding:10px;font:inherit;font-size:16px;color:var(--ink);min-width:0}
+.selfull{width:100%;background:var(--fill);border:0;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -526,11 +527,12 @@ const ranked=m=>allR().filter(r=>r.m===m&&dietOK(r)).map(r=>({r,s:scoreR(r)})).f
 function discover(){const lk=new Set(S.foods);return allR().filter(r=>r.m==='r'&&dietOK(r)&&scoreR(r)<.7&&scoreR(r)>=.25).sort((a,b)=>((a.i*7+S.seed*5)%13)-((b.i*7+S.seed*5)%13))}
 const batchN=()=>Math.max(1,Math.min(4,S.batchN||(S.batch===false?1:2)));
 const awayRule=(d,k)=>(S.away||[]).find(r=>r.days.includes(d)&&r.slots.includes(k));
+const regRule=(d,k)=>(S.reg||[]).find(r=>r.id!==''&&r.days.includes(d)&&r.slots.includes(k)&&byId(r.id));
 function meals(){
   const pd=ranked('pd'),rp=ranked('r');if(!rp.length)return null;
   const rot=(l,i)=>l.length?l[((i%l.length)+l.length+S.seed)%l.length]:null;const fx=S.fix||{},N=batchN();
-  const days=DAYS.map((_,d)=>{const a=awayRule(d,'pd');return{pd:a?null:fx.pd?byId(fx.pd):rot(pd,d),lunch:null,din:null,tag:{pd:a?'away':'',lunch:'',din:''},away:{pd:a}}});
-  const slots=[];days.forEach((dy,d)=>['lunch','din'].forEach(k=>{const a=awayRule(d,k);if(a){dy.tag[k]='away';dy.away[k]=a}else slots.push([d,k])}));
+  const days=DAYS.map((_,d)=>{const a=awayRule(d,'pd'),g=regRule(d,'pd');return{pd:a?null:g?byId(g.id):fx.pd?byId(fx.pd):rot(pd,d),lunch:null,din:null,tag:{pd:a?'away':g?'fixed':'',lunch:'',din:''},away:{pd:a}}});
+  const slots=[];days.forEach((dy,d)=>['lunch','din'].forEach(k=>{const a=awayRule(d,k),g=regRule(d,k);if(a){dy.tag[k]='away';dy.away[k]=a}else if(g){dy[k]=byId(g.id);dy.tag[k]='fixed'}else slots.push([d,k])}));
   const ds=S.discover?discover():[];let c=-1,cur=null;
   slots.forEach(([d,k],j)=>{const dy=days[d];if(fx[k]){dy[k]=byId(fx[k]);dy.tag[k]='fixed';return}
     if(j%N===0){c++;cur=(ds.length&&c===3)?ds[S.seed%ds.length]:rot(rp,c);dy.tag[k]=N>1?'cook':''}else dy.tag[k]='rest';dy[k]=cur});
@@ -686,6 +688,7 @@ function renderFood(){const P=plan(),M=meals();
      <label class="row"><span>Petit-déjeuner</span><select data-fix="pd">${opt('pd',fx.pd)}</select></label>
      <label class="row"><span>Déjeuner</span><select data-fix="lunch">${opt('r',fx.lunch)}</select></label>
      <label class="row"><span>Dîner</span><select data-fix="din">${opt('r',fx.din)}</select></label></div><p class="small" style="margin:8px 2px 0">Choisis un plat pour le manger tous les jours, ou laisse « Varié ».</p>`)+
+   sec('reg','Plats réguliers',(S.reg||[]).length?`${(S.reg||[]).length}`:'Aucun',(S.reg||[]).map((r,ri)=>`<div class="rule"><select class="selfull" data-regid="${ri}"><option value="">Choisis un plat</option>${allR().filter(x=>dietOK(x)).map(x=>`<option value="${x.i}" ${String(r.id)===String(x.i)?'selected':''}>${esc(x.n)}</option>`).join('')}</select><div class="chips">${DAYS.map((dn,d)=>`<button class="chip sm" data-gday="${ri}|${d}" aria-pressed="${r.days.includes(d)}">${dn.slice(0,3)}</button>`).join('')}</div><div class="chips">${[['pd','Matin'],['lunch','Midi'],['din','Soir']].map(([k,v])=>`<button class="chip sm" data-gslot="${ri}|${k}" aria-pressed="${r.slots.includes(k)}">${v}</button>`).join('')}<button class="chip sm" data-gdel="${ri}">Supprimer</button></div></div>`).join('')+`<button class="btn ghost" data-act="addreg" style="margin-top:6px">Ajouter un plat régulier</button><p class="small" style="margin:8px 2px 0">Par exemple des tartines avocat tous les lundis soir. Tu peux aussi créer ton propre plat dans « Proposer une recette ».</p>`)+
    sec('habits','Habitudes à l\'extérieur',(S.away||[]).length?`${(S.away||[]).length}`:'Aucune',(S.away||[]).map((r,ri)=>`<div class="rule"><input class="note" data-rlabel="${ri}" value="${esc(r.label||'')}" placeholder="Ex. Resto, chez mes parents"><div class="chips">${DAYS.map((dn,d)=>`<button class="chip sm" data-rday="${ri}|${d}" aria-pressed="${r.days.includes(d)}">${dn.slice(0,3)}</button>`).join('')}</div><div class="chips">${[['pd','Matin'],['lunch','Midi'],['din','Soir']].map(([k,v])=>`<button class="chip sm" data-rslot="${ri}|${k}" aria-pressed="${r.slots.includes(k)}">${v}</button>`).join('')}<button class="chip sm" data-rdel="${ri}">Supprimer</button></div></div>`).join('')+`<button class="btn ghost" data-act="addrule" style="margin-top:6px">Ajouter une habitude</button><p class="small" style="margin:8px 2px 0">Ces repas ne sont ni planifiés ni comptés dans les courses.</p>`)+
    sec('disc','Nouvelles saveurs',S.discover?'1 par semaine':'Désactivé',`<div class="rows" style="margin:0">${sw('discover',S.discover,'Une découverte par semaine','Un dîner avec des ingrédients que tu n\'as pas encore cochés')}</div>`+(disc.length?`<div class="lbl" style="margin:12px 2px 4px">À essayer</div>`+disc.map(r=>`<div class="drow"><div><b>${esc(r.n)}</b><small>${r.ing.filter(x=>!S.foods.includes(x)).map(x=>esc(NAME[x])).join(', ')} à découvrir</small></div><button class="chip" data-likeall="${r.i}">J'aime</button></div>`).join(''):''))+
    sec('recettes','Recettes',`${recl.length}`,`<div class="chips" style="margin-bottom:10px">${[['all','Toutes'],['pd','Petit-déj'],['r','Repas']].map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${v}</button>`).join('')}</div>`+recl.map(r=>{const mult=portion(r,r.m==='pd'?.25:.375);return`<details class="rrow"><summary><span><b>${esc(r.n)}</b><small>${r.m==='pd'?'Petit-déj':'Repas'} · ${r.t} min · ${Math.round(r.kcal*mult)} kcal${r.custom?' · ma recette':''}</small></span></summary><p style="margin:6px 0">${esc(r.how)}</p><div class="ing">${r.ing.map(x=>`<span class="${S.foods.includes(x)?'':'no'}">${esc(NAME[x])}</span>`).join('')}</div>${r.custom?`<button class="chip" data-delcustom="${r.i-1000}" style="margin-top:10px">Supprimer</button>`:''}</details>`}).join(''))+
@@ -767,6 +770,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.fix!==undefined){S.fix=S.fix||{};S.fix[t.dataset.fix]=t.value||'';renderAll();return}
   if(t.dataset&&t.dataset.skipnote){S.skip[t.dataset.skipnote].note=t.value;save();renderAll();return}
   if(t.dataset&&t.dataset.rlabel!==undefined){S.away[+t.dataset.rlabel].label=t.value;save();renderAll();return}
+  if(t.dataset&&t.dataset.regid!==undefined){S.reg[+t.dataset.regid].id=t.value===''?'':+t.value;save();renderAll();return}
   if(/^nr-/.test(t.id||'')){const d=S.nrDraft=S.nrDraft||{ing:[]};d[t.id.slice(3)]=t.value;save();return}if(t.id==='remT'&&t.value){S.rem.t=t.value;renderAll()}else if(t.id==='remMsg'){S.rem.msg=t.value;renderAll()}else if(t.id==='file')loadFile(t.files[0])});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.closest('summary'))e.preventDefault();
   if(t.dataset.play!==undefined){openPlayer(+t.dataset.play);return}
@@ -780,6 +784,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(ds.rday){const[ri,d]=ds.rday.split('|').map(Number);const r=S.away[ri];r.days=r.days.includes(d)?r.days.filter(x=>x!==d):[...r.days,d]}
   else if(ds.rslot){const[ri,k]=ds.rslot.split('|');const r=S.away[+ri];r.slots=r.slots.includes(k)?r.slots.filter(x=>x!==k):[...r.slots,k]}
   else if(ds.rdel!==undefined){S.away.splice(+ds.rdel,1)}
+  else if(ds.gday){const[ri,d]=ds.gday.split('|').map(Number);const r=S.reg[ri];r.days=r.days.includes(d)?r.days.filter(x=>x!==d):[...r.days,d]}
+  else if(ds.gslot){const[ri,k]=ds.gslot.split('|');const r=S.reg[+ri];r.slots=r.slots.includes(k)?r.slots.filter(x=>x!==k):[...r.slots,k]}
+  else if(ds.gdel!==undefined){S.reg.splice(+ds.gdel,1)}
+  else if(ds.act==='addreg'){S.reg=S.reg||[];const av=allR().find(x=>/avocat/i.test(x.n));S.reg.push({id:av?av.i:'',days:[0],slots:['din']})}
   else if(ds.act==='addrule'){S.away=S.away||[];S.away.push({label:'Resto',days:[1],slots:['din']})}
   else if(ds.act==='addexcept'){const v=$('#ex-date').value;if(!v){alertBox('Choisis une date.');return}const[y,m,d]=v.split('-').map(Number);S.skip=S.skip||{};S.skip[`${y}-${m}-${d}|${$('#ex-slot').value}`]={note:$('#ex-note').value||''};alertBox('Repas dehors planifié.')}else if(ds.flag){const k=ds.flag;S[k]=k==='batch'?!(S.batch!==false):!S[k]}
   else if(ds.skip){S.skip=S.skip||{};if(S.skip[ds.skip])delete S.skip[ds.skip];else S.skip[ds.skip]={note:''}}
@@ -885,7 +893,7 @@ scr.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.cli
 scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!=='h')return;const dx=e.changedTouches[0].clientX-g.x;const sec=$('#v-'+curV);
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='71';
+const APPV='72';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
