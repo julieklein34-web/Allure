@@ -363,6 +363,9 @@ body:not([data-v=food]) #futGhost{display:none}
 .fbk::before{content:"";transform:rotate(135deg);opacity:1;margin:0 0 0 3px;color:var(--ink)}
 .fbk[hidden]{display:none}
 #sheet-t{flex:1}
+.fck{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fnote{font-size:13px;color:var(--mute);margin:8px 16px 0}
+.frow .small{font-size:13px;color:var(--mute)}
 .fbk:not([hidden])+#sheet-t{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
@@ -632,6 +635,7 @@ const wkKeyD=dt=>{const di=(dt.getDay()+6)%7;const m=new Date(dt.getFullYear(),d
 function stateD(o,se){if(!se)return'rest';const dt=dOff(o),key=wkKeyD(dt)+'-'+((dt.getDay()+6)%7);if(S.done[key])return'done';if(o>0)return'todo';if(o===0)return'today';
   const st=new Date(S.start);return dt<new Date(st.getFullYear(),st.getMonth(),st.getDate())?'before':'miss'}
 const monthLbl=dt=>{const m=dt.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return m[0].toUpperCase()+m.slice(1)};
+let sportPage=null;
 function renderSport(){const W=week();
   const ICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',IX='<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>';
   let cols='';for(let o=RANGE[0];o<=RANGE[1];o++){const dt=dOff(o),di=(dt.getDay()+6)%7,se=W[di],st=stateD(o,se);
@@ -643,11 +647,22 @@ function renderSport(){const W=week();
   const old=$('#tbls');if(jumpToday){sx=null;jumpToday=false}else if(old)sx=old.scrollLeft;
   $('#plan').innerHTML=`<div class="wnav"><button class="mbtn" data-act="today" aria-label="Revenir à aujourd'hui"><b id="mlbl">${monthLbl(dOff(-todayIdx))}</b><span class="dotd" id="todot" hidden></span></button><span class="wr"><button class="dots3" data-act="hdr" aria-label="Réglages ou profil"><i></i><i></i><i></i><svg class="pfi" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.1-3.4 3.8-5.2 7-5.2s5.9 1.8 7 5.2"/></svg></button></span></div>
   <div class="tbls" id="tbls">${cols}</div>`;$('#v-sport').innerHTML='';renderSess();
-  $('#sheet-body').innerHTML=`<h2>Matériel disponible</h2>${card(`<div class="chips">${Object.entries(EQ).map(([k,v])=>`<button class="chip" data-eq="${k}" aria-pressed="${S.eq.includes(k)}">${v}</button>`).join('')}</div><p class="small" style="margin-top:10px">Sans matériel coché, tout passe au poids du corps.</p>`)}
-  <h2>Sports d'endurance</h2>${card(`<div class="chips">${Object.entries(SP).map(([k,v])=>`<button class="chip" data-sp="${k}" aria-pressed="${S.sports.includes(k)}">${v}</button>`).join('')}</div>`)}
-  <h2>Rythme</h2>${card(`<div class="rows" style="margin:0"><label class="row"><span>Séances / semaine <b class="nv">${S.n}</b></span><input data-k="n" type="range" min="2" max="6" value="${S.n}"></label><label class="row"><span>Niveau</span><select data-k="lvl">${[['deb','Débutant'],['int','Intermédiaire'],['av','Confirmé']].map(([v,l])=>`<option value="${v}" ${S.lvl===v?'selected':''}>${l}</option>`).join('')}</select></label></div>`)}
-  <h2>Progresser</h2>${card(`<p>Quand toutes les séries passent avec 1–2 répétitions en réserve, ajoute 2,5 kg ou une répétition. En cardio, +10 % de volume par semaine au plus, et une semaine allégée sur quatre.</p>`)}
-  <h2>Les méthodes derrière tes séances</h2>${card(`<div class="rows" style="margin:0">${[['Couch to 5K','9 semaines pour passer de la marche à 5 km (NHS)'],['StrongLifts / GZCLP','Full body, charge qui monte à chaque séance réussie'],['80/20 de Seiler','80 % du volume facile, 20 % intense'],['4×4 norvégien','4 blocs de 4 min à 90 % FC max (Helgerud 2007)'],['Tabata / EMOM','Séances courtes et intenses au poids du corps'],['Atomic Habits','Rendre l\'habitude facile, ne jamais rater deux fois']].map(([a,b])=>`<div class="row" style="display:block"><b style="font-weight:600">${a}</b><div class="small">${b}</div></div>`).join('')}</div>`)}`;
+  const LV={deb:'Débutant',int:'Intermédiaire',av:'Confirmé'};
+  const ck=on=>on?'<svg class="fck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'';
+  const pick=(attr,items,cur)=>`<div class="fgrp">${items.map(([v,l])=>`<button class="frow" data-${attr}="${v}"><span>${l}</span>${ck(String(cur)===String(v))}</button>`).join('')}</div>`;
+  const multi=(attr,obj,arr)=>`<div class="fgrp">${Object.entries(obj).map(([k,v])=>`<button class="frow" data-${attr}="${k}"><span>${v}</span>${ck(arr.includes(k))}</button>`).join('')}</div>`;
+  const SPG={
+   eq:{t:'Matériel',v:S.eq.length?`${S.eq.length}`:'Aucun',b:multi('eq',EQ,S.eq)+`<p class="fnote">Sans matériel coché, tout passe au poids du corps.</p>`},
+   sp:{t:'Sports d\'endurance',v:S.sports.length?S.sports.map(k=>k==='course'?'Course':'Vélo').join(', '):'Aucun',b:multi('sp',SP,S.sports)},
+   n:{t:'Séances par semaine',v:`${S.n}`,b:pick('setn',[2,3,4,5,6].map(x=>[x,`${x} séances`]),S.n)},
+   lvl:{t:'Niveau',v:LV[S.lvl]||'Débutant',b:pick('setlvl',Object.entries(LV),S.lvl)},
+   prog:{t:'Progresser',v:'',b:`<div class="fgrp fpad"><p style="margin:0">Quand toutes les séries passent avec 1–2 répétitions en réserve, ajoute 2,5 kg ou une répétition. En cardio, +10 % de volume par semaine au plus, et une semaine allégée sur quatre.</p></div>`},
+   meth:{t:'Les méthodes',v:'',b:`<div class="fgrp">${[['Couch to 5K','9 semaines pour passer de la marche à 5 km (NHS)'],['StrongLifts / GZCLP','Full body, charge qui monte à chaque séance réussie'],['80/20 de Seiler','80 % du volume facile, 20 % intense'],['4×4 norvégien','4 blocs de 4 min à 90 % FC max (Helgerud 2007)'],['Tabata / EMOM','Séances courtes et intenses au poids du corps'],['Atomic Habits','Rendre l\'habitude facile, ne jamais rater deux fois']].map(([a,b])=>`<div class="frow" style="display:block;cursor:default"><b style="font-weight:500">${a}</b><div class="small">${b}</div></div>`).join('')}</div>`}};
+  const srow=k=>`<button class="frow" data-spage="${k}"><span>${SPG[k].t}</span><em>${SPG[k].v}</em><i class="fch"></i></button>`;
+  const sgrp=(cap,ks)=>`<div class="fcap">${cap}</div><div class="fgrp">${ks.map(srow).join('')}</div>`;
+  const spg=sportPage&&SPG[sportPage];
+  $('#sheet-body').innerHTML=spg?`<div class="fpg"><div class="fcap" style="visibility:hidden">.</div>${spg.b}</div>`:`<div class="flist">${sgrp('Équipement',['eq','sp'])+sgrp('Rythme',['n','lvl'])+sgrp('Conseils',['prog','meth'])}</div>`;
+  if(!$('#sheet-body').hidden){$('#sheet-t').textContent=spg?spg.t:'Réglages sport';$('#sheet-back').hidden=!spg}
   const tb=$('#tbls');tb.addEventListener('scroll',onTblScroll,{passive:true});
   const keep=sx;requestAnimationFrame(()=>{if(keep===null){if(colW()>1)scrollToOff(-todayIdx,false);else jumpToday=true}else tb.scrollLeft=keep;onTblScroll()})}
 function colW(){const tb=$('#tbls'),c=tb&&tb.querySelector('.tc');return c?c.getBoundingClientRect().width+4:1}
@@ -799,6 +814,10 @@ document.addEventListener('change',e=>{const t=e.target;
   if(/^nr-/.test(t.id||'')){const d=S.nrDraft=S.nrDraft||{ing:[]};d[t.id.slice(3)]=t.value;save();return}if(t.id==='remT'&&t.value){S.rem.t=t.value;renderAll()}else if(t.id==='remMsg'){S.rem.msg=t.value;renderAll()}else if(t.id==='file')loadFile(t.files[0])});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.closest('summary'))e.preventDefault();
   if(t.dataset.fpage){foodPage=t.dataset.fpage;renderFood();$('#sheet').scrollTop=0;const p=$('#sheet-food .fpg');if(p)p.animate([{transform:'translateX(60%)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'});return}
+  if(t.dataset.spage){sportPage=t.dataset.spage;renderSport();$('#sheet').scrollTop=0;const p=$('#sheet-body .fpg');if(p)p.animate([{transform:'translateX(60%)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'});return}
+  if(t.dataset.setn){S.n=+t.dataset.setn;renderAll();return}
+  if(t.dataset.setlvl){S.lvl=t.dataset.setlvl;renderAll();return}
+  if(t.dataset.fback&&sportPage){sportPage=null;renderSport();$('#sheet').scrollTop=0;const p=$('#sheet-body .flist');if(p)p.animate([{transform:'translateX(-25%)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'});return}
   if(t.dataset.fback){foodPage=null;renderFood();$('#sheet').scrollTop=0;const p=$('#sheet-food .flist');if(p)p.animate([{transform:'translateX(-25%)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'});return}
   if(t.dataset.play!==undefined){openPlayer(+t.dataset.play);return}
   if(t.dataset.set!==undefined&&PL){const k=+t.dataset.set,a=PL.done[PL.i]||[];PL.done[PL.i]=a.includes(k)?a.filter(x=>x!==k):[...a,k];renderPlayer();return}
@@ -837,7 +856,7 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress'];
 let curV=null;
 function alertBox(m){const d=document.createElement('div');d.className='toastx';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-function openSheet(k){const sh=$('#sheet');if(foodPage){foodPage=null;renderFood()}$('#sheet-back').hidden=true;$('#sheet-t').textContent=k==='me'?'Profil':k==='food'?'Cuisine':'Réglages sport';$('#sheet-body').hidden=k!=='sport';$('#sheet-food').hidden=k!=='food';$('#sheet-me').hidden=k!=='me';sh.scrollTop=0;sh.hidden=false;sh.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'})}
+function openSheet(k){const sh=$('#sheet');if(foodPage){foodPage=null;renderFood()}if(sportPage){sportPage=null;renderSport()}$('#sheet-back').hidden=true;$('#sheet-t').textContent=k==='me'?'Profil':k==='food'?'Cuisine':'Réglages sport';$('#sheet-body').hidden=k!=='sport';$('#sheet-food').hidden=k!=='food';$('#sheet-me').hidden=k!=='me';sh.scrollTop=0;sh.hidden=false;sh.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'})}
 
 function markSel(o){document.querySelectorAll('#tbls .tc.sel').forEach(c=>c.classList.remove('sel'));const c=$(`#tbls .tc[data-off="${o}"]`);if(c)c.classList.add('sel')}
 function foodToToday(){if(window.foodExitHist)foodExitHist();const F=$('#v-food'),sec=$('.fday[data-o="0"]');if(F&&sec){F.scrollTop+=sec.getBoundingClientRect().top-F.getBoundingClientRect().top-6;selOff=0;markSel(0)}}
@@ -920,7 +939,7 @@ scr.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.cli
 scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!=='h')return;const dx=e.changedTouches[0].clientX-g.x;const sec=$('#v-'+curV);
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='73';
+const APPV='74';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
