@@ -188,6 +188,12 @@ button.row.shop:first-child{border-top:0}
 .bi.d{background:var(--acc);color:var(--onacc)}.bi.m{border:2px solid var(--red);color:var(--red)}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 .scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+.wr{display:flex;gap:8px;align-items:center}
+.sheet{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);overflow-y:auto;overscroll-behavior:none}
+.sheet-in{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) max(16px,env(safe-area-inset-left,0px))}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sheet-h b{font-size:28px;font-weight:700}
+.sheet h2:first-child{margin-top:10px}
 </style>
 </head>
 <body>
@@ -200,6 +206,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:mani
   <section id="v-progress" hidden></section>
   <section id="v-me" hidden></section>
 </main></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-h"><b>Réglages sport</b><button class="btn inline" data-act="sheet">OK</button></div><div id="sheet-body"></div></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 <nav class="tabbar glass" id="tabs">
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg>Accueil</a>
@@ -403,7 +410,7 @@ function renderHome(){
   ${toast?card(`<b>C'est l'heure de ta séance</b><p class="small">${esc(S.rem.msg)}</p>`):''}
   ${s?`<details class="sess-home tint ${s.cardio?'c':''}"><summary><div class="pt"><span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span><b>${esc(s.title)}</b><small>${S.done[key]?'Faite, bravo':(s.lines.length-1)+' exercices'}</small></div><button class="cb ${S.done[key]?'on':''}" data-done="${key}" aria-label="${S.done[key]?'Séance faite':'Marquer comme faite'}">${CHECK}</button></summary>${exList(s)}${doneBtn(todayIdx)}</details>`:card(`<span class="tag c">Repos actif</span><h3 class="big">Récupère</h3><p class="small">Marche 30 min, mobilité 10 min</p>`)}
   ${mealsH}`}
-let selOff=0,sx=null;const RANGE=[-42,84];
+let selOff=0,sx=null,jumpToday=true;const RANGE=[-42,84];
 const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const dOff=o=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+o);
 const wkKeyD=dt=>{const di=(dt.getDay()+6)%7;const m=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-di);return m.getFullYear()+'-'+(m.getMonth()+1)+'-'+m.getDate()};
@@ -417,10 +424,10 @@ function renderSport(){const W=week();
   const sd=dOff(selOff),sdi=(sd.getDay()+6)%7,s=W[sdi],key=wkKeyD(sd)+'-'+sdi,sst=stateD(selOff,s);
   const lab=`${DAYS[sdi]} ${sd.getDate()} ${sd.toLocaleDateString('fr-FR',{month:'long'})}${selOff===0?' · aujourd\'hui':''}`;
   const detail=s?card(`<span class="tag ${s.cardio?'c':''}">${esc(lab)} · ${esc(s.dur)}</span><h3 class="big">${esc(s.title)}</h3>${exList(s)}${sst==='before'?'':`<button class="btn ${S.done[key]?'ghost':''}" data-done="${key}">${S.done[key]?CHECK+' Séance faite':'Marquer comme faite'}</button>`}`,'sess-d'):card(`<span class="tag c">${esc(lab)}</span><h3 class="big">Repos actif</h3><p class="sub" style="margin-top:6px">Marche 30 min, mobilité 10 min, dors 8 h.</p>`,'sess-d');
-  const old=$('#tbls');if(old)sx=old.scrollLeft;
-  $('#v-sport').innerHTML=`<div class="wnav"><b id="mlbl">${monthLbl(dOff(-todayIdx))}</b><button class="chip" id="gotoday" data-act="today" hidden>Aujourd'hui</button></div>
-  <div class="tbls" id="tbls">${cols}</div>${detail}
-  <h2>Matériel disponible</h2>${card(`<div class="chips">${Object.entries(EQ).map(([k,v])=>`<button class="chip" data-eq="${k}" aria-pressed="${S.eq.includes(k)}">${v}</button>`).join('')}</div><p class="small" style="margin-top:10px">Sans matériel coché, tout passe au poids du corps.</p>`)}
+  const old=$('#tbls');if(jumpToday){sx=null;jumpToday=false}else if(old)sx=old.scrollLeft;
+  $('#v-sport').innerHTML=`<div class="wnav"><b id="mlbl">${monthLbl(dOff(-todayIdx))}</b><span class="wr"><button class="chip" id="gotoday" data-act="today" hidden>Aujourd'hui</button><button class="wb" data-act="sheet" aria-label="Réglages sport"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
+  <div class="tbls" id="tbls">${cols}</div>${detail}`;
+  $('#sheet-body').innerHTML=`<h2>Matériel disponible</h2>${card(`<div class="chips">${Object.entries(EQ).map(([k,v])=>`<button class="chip" data-eq="${k}" aria-pressed="${S.eq.includes(k)}">${v}</button>`).join('')}</div><p class="small" style="margin-top:10px">Sans matériel coché, tout passe au poids du corps.</p>`)}
   <h2>Sports d'endurance</h2>${card(`<div class="chips">${Object.entries(SP).map(([k,v])=>`<button class="chip" data-sp="${k}" aria-pressed="${S.sports.includes(k)}">${v}</button>`).join('')}</div>`)}
   <h2>Rythme</h2>${card(`<div class="rows" style="margin:0"><label class="row"><span>Séances / semaine <b class="nv">${S.n}</b></span><input data-k="n" type="range" min="2" max="6" value="${S.n}"></label><label class="row"><span>Niveau</span><select data-k="lvl">${[['deb','Débutant'],['int','Intermédiaire'],['av','Confirmé']].map(([v,l])=>`<option value="${v}" ${S.lvl===v?'selected':''}>${l}</option>`).join('')}</select></label></div>`)}
   <h2>Progresser</h2>${card(`<p>Quand toutes les séries passent avec 1–2 répétitions en réserve, ajoute 2,5 kg ou une répétition. En cardio, +10 % de volume par semaine au plus, et une semaine allégée sur quatre.</p>`)}
@@ -525,18 +532,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(ds.eq)S.eq=tog(S.eq,ds.eq);else if(ds.sp)S.sports=tog(S.sports,ds.sp);else if(ds.food)S.foods=tog(S.foods,ds.food);else if(ds.rd)S.rem.days=tog(S.rem.days,+ds.rd);
   else if(ds.shop){S.shop[ds.shop]=!S.shop[ds.shop]}else if(ds.f)filt=ds.f;else if(ds.seg)seg=ds.seg;
   else if(ds.off!==undefined){selOff=+ds.off}
-  else if(ds.act==='today'){selOff=0;sx=null;renderSport();return}
-  else if(ds.day){selDay=+ds.day;selOff=selDay-todayIdx;if(t.closest('#v-home'))sx=null;if(t.closest('#v-home')){renderSport();location.hash='#sport';return}}
+  else if(ds.act==='sheet'){const sh=$('#sheet');sh.hidden=!sh.hidden;return}
+  else if(ds.act==='today'){selOff=0;jumpToday=true;renderSport();return}
+  else if(ds.day){selDay=+ds.day;selOff=selDay-todayIdx;if(t.closest('#v-home'))jumpToday=true;if(t.closest('#v-home')){renderSport();location.hash='#sport';return}}
   else if(ds.done){S.done[ds.done]=!S.done[ds.done]}
   else if(ds.act==='reroll')S.seed++;else if(ds.act==='allfood')S.foods=[...ALLF];else if(ds.act==='nofood')S.foods=[];else if(ds.act==='shopreset')S.shop={};else if(ds.act==='sync')S.rem.days=[...SLOTS[S.n]];else return;
-  const SC=$("#scroller"),y=SC.scrollTop;const op=[...document.querySelectorAll('details[open]')].map(d=>d.closest('section').id+[...d.closest('section').querySelectorAll('details')].indexOf(d));
-  renderAll();op.forEach(k=>{const m=k.match(/^(v-\w+?)(\d+)$/);if(m){const d=$('#'+m[1]).querySelectorAll('details')[+m[2]];if(d)d.open=true}});SC.scrollTop=y});
+  const SC=$("#scroller"),y=SC.scrollTop,SH=$('#sheet'),shy=SH.scrollTop;const op=[...document.querySelectorAll('details[open]')].map(d=>d.closest('section').id+[...d.closest('section').querySelectorAll('details')].indexOf(d));
+  renderAll();op.forEach(k=>{const m=k.match(/^(v-\w+?)(\d+)$/);if(m){const d=$('#'+m[1]).querySelectorAll('details')[+m[2]];if(d)d.open=true}});SC.scrollTop=y;SH.scrollTop=shy});
 document.addEventListener('dragover',e=>{if(e.target.closest('.drop'))e.preventDefault()});
 document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefault();loadFile(e.dataTransfer.files[0])}});
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
-  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='17';
+  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;if(v==='sport'){jumpToday=true;renderSport()}if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
+const APPV='19';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
