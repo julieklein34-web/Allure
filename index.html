@@ -22,13 +22,13 @@
    COLOUR near-black (or iOS grey in light), ink, one green accent, cyan second ring
    TYPE system SF Pro (system-ui) at iOS sizes
    LAYOUT a single app column up to 520px, large titles, floating glass tab bar; same on phone and laptop */
-:root{color-scheme:light dark;--bg:light-dark(#eceef2,#000);--ink:light-dark(#0b0b0c,#f5f5f7);--mute:light-dark(#6e6e73,#98989f);--glass:light-dark(rgba(255,255,255,.62),rgba(38,38,42,.48));--edge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.18));--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.5));--acc:light-dark(#3f8f63,#9ed8b5);--onacc:light-dark(#fff,#000);--acc2:light-dark(#b5803f,#f2c48d);--warm:#ff9f0a;--red:light-dark(#8e8e93,#8e8e93)}
+:root{color-scheme:light dark;--bg:light-dark(#eceef2,#0b0b0c);--ink:light-dark(#0b0b0c,#f5f5f7);--mute:light-dark(#6e6e73,#98989f);--glass:light-dark(rgba(255,255,255,.62),rgba(38,38,42,.48));--edge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.18));--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.5));--acc:light-dark(#3f8f63,#9ed8b5);--onacc:light-dark(#fff,#000);--acc2:light-dark(#b5803f,#f2c48d);--warm:#ff9f0a;--red:light-dark(#8e8e93,#8e8e93)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:radial-gradient(38% 30% at 12% 8%,color-mix(in srgb,var(--acc) 38%,transparent),transparent 70%),radial-gradient(36% 30% at 92% 28%,color-mix(in srgb,var(--acc2) 32%,transparent),transparent 70%),radial-gradient(38% 24% at 35% 60%,color-mix(in srgb,#bf5af2 20%,transparent),transparent 70%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 45% at 50% -8%,light-dark(rgba(255,255,255,.7),rgba(255,255,255,.09)),transparent 70%)}
 button,input,select{font:inherit;color:inherit}
 .app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 120px) max(16px,env(safe-area-inset-left,0px))}
 .date{display:none}
@@ -747,7 +747,7 @@ $('#v-food').addEventListener('scroll',foodSpy,{passive:true});
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='48';
+const APPV='49';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
