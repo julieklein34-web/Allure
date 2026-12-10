@@ -304,8 +304,8 @@ body[data-v=home] .dots3 i:nth-child(2){transform:scale(.3);opacity:0}
 body[data-v=home] .dots3 i:nth-child(3){transform:translateX(-9px) scale(.3);opacity:0}
 body[data-v=home] .dots3 .pfi{opacity:1;transform:none;transition-delay:.08s}
 .sheet-h b{font-size:28px}
-nav.tabbar{left:0;right:0;transform:none;width:auto;bottom:0;border-radius:0;padding:26px max(12px,env(safe-area-inset-right,0px)) max(10px,calc(env(safe-area-inset-bottom,0px) - 6px)) max(12px,env(safe-area-inset-left,0px));justify-content:space-around;background:linear-gradient(to top,var(--bg) 55%,color-mix(in srgb,var(--bg) 0%,transparent));border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
-nav.tabbar a{pointer-events:auto;flex:0 0 64px;min-height:48px;background:none !important;color:var(--mute);display:grid;place-items:center;border-radius:0;padding:0}
+nav.tabbar{left:0;right:0;transform:none;width:auto;bottom:0;border-radius:0;padding:26px max(12px,env(safe-area-inset-right,0px)) max(2px,calc(env(safe-area-inset-bottom,0px) - 26px)) max(12px,env(safe-area-inset-left,0px));justify-content:space-around;background:linear-gradient(to top,var(--bg) 55%,color-mix(in srgb,var(--bg) 0%,transparent));border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+nav.tabbar a{pointer-events:auto;flex:0 0 64px;min-height:44px;background:none !important;color:var(--mute);display:grid;place-items:center;border-radius:0;padding:0}
 nav.tabbar a[aria-current=page]{color:var(--ink)}
 nav.tabbar svg{width:26px;height:26px;transition:color .2s}
 </style>
@@ -751,7 +751,7 @@ $('#v-food').addEventListener('scroll',foodSpy,{passive:true});
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='53';
+const APPV='54';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
