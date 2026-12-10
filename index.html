@@ -285,7 +285,8 @@ body[data-v=home] .plan{margin-bottom:22px}
 body:not([data-v=home]):not([data-v=sport]):not([data-v=food]) #sess{display:none}
 .sess2{max-height:640px;overflow:hidden;transition:background-color .56s cubic-bezier(.32,.72,0,1),padding .56s cubic-bezier(.32,.72,0,1),margin .56s cubic-bezier(.32,.72,0,1),max-height .56s cubic-bezier(.32,.72,0,1),opacity .4s}
 body[data-v=food] .sess2{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin:0;pointer-events:none}
-body[data-v=food] #plan{position:sticky;top:0;z-index:4;margin:calc(-1*(env(safe-area-inset-top,0px) + 18px)) -16px 0;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 6px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+body[data-v=food] #scroller{overflow:hidden}
+body[data-v=food] #v-food{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px);mask-image:linear-gradient(to bottom,transparent 0,#000 18px);padding-top:6px}
 body[data-v=food] .wnav .wb{opacity:1;pointer-events:auto}
 .fday{padding-bottom:8px}
 .fday .ckt{margin-top:18px}
@@ -590,7 +591,7 @@ function renderFood(){const P=plan(),M=meals();
       <div class="ing">${r.ing.map(x=>`<span class="${S.foods.includes(x)?'':'no'}">${esc(NAME[x])}</span>`).join('')}</div>
       <div class="nums"><span>Portion <b>× ${num(mult)}</b></span><span><b>${Math.round(r.kcal*mult)}</b> kcal</span><span><b>${Math.round(r.prot*mult)} g</b> prot.</span></div>
       ${vs.length?`<ul class="var">${vs.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}`,'rcard')}).join(''):card('<p class="sub">Aucune recette ne colle encore : coche quelques aliments de plus dans Goûts.</p>'))}
-  const keepY=$('#scroller').scrollTop;$('#v-food').innerHTML=days;$('#sheet-food').innerHTML=segH+body;}
+  const FV=$('#v-food'),keepY=FV.scrollTop;FV.innerHTML=days;FV.scrollTop=keepY;$('#sheet-food').innerHTML=segH+body;}
 
 function renderProgress(){
   const P=plan(),W=week();const planned=W.filter(Boolean).length,done=W.filter((s,d)=>s&&S.done[wkKey+'-'+d]).length;
@@ -678,9 +679,9 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress','me'];
 let curV=null;
 function markSel(o){document.querySelectorAll('#tbls .tc.sel').forEach(c=>c.classList.remove('sel'));const c=$(`#tbls .tc[data-off="${o}"]`);if(c)c.classList.add('sel')}
-function planBottom(){return $('#plan').getBoundingClientRect().bottom}
-function foodScrollTo(o){const sec=$(`.fday[data-o="${o}"]`);if(!sec)return;const SC=$('#scroller');selOff=o;markSel(o);spyLock=Date.now();
-  SC.scrollTo({top:SC.scrollTop+sec.getBoundingClientRect().top-planBottom()-4,behavior:'smooth'})}
+function planBottom(){return $('#v-food').getBoundingClientRect().top}
+function foodScrollTo(o){const sec=$(`.fday[data-o="${o}"]`);if(!sec)return;const F=$('#v-food');selOff=o;markSel(o);spyLock=Date.now();
+  F.scrollTo({top:F.scrollTop+sec.getBoundingClientRect().top-planBottom()-6,behavior:'smooth'})}
 let spyLock=0;
 function foodSpy(){if(curV!=='food'||Date.now()-spyLock<700)return;const pb=planBottom()+12;let o=0;document.querySelectorAll('.fday').forEach(sec=>{if(sec.getBoundingClientRect().top<=pb)o=+sec.dataset.o});
   if(o!==selOff){selOff=o;markSel(o);const tb=$('#tbls');const c=$(`#tbls .tc[data-off="${o}"]`);if(tb&&c){const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left||cr.right>tr.right){const dt=dOff(o);scrollToOff(o-((dt.getDay()+6)%7),true)}}}}
@@ -691,6 +692,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';const prev=curV;curV=v;document.body.dataset.v=v;
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let morph=null;
   if((v==='home'||v==='food')&&selOff!==0){selOff=0;renderSport()}
+  if(v==='food'&&prev!=='food')$('#v-food').scrollTop=0;
   VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;
   if(['home','sport','food'].includes(v)&&jumpToday)renderSport();
@@ -721,11 +723,11 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
     $('#v-'+v).animate(pair?[{opacity:0},{opacity:1}]:[{transform:`translateX(${dir*56}px)`,opacity:0},{transform:'none',opacity:1}],{duration:pair?260:300,easing:'cubic-bezier(.2,.8,.2,1)'});
     if(!['home','sport','food'].includes(prev)&&['home','sport','food'].includes(v))$('#plan').animate([{opacity:0},{opacity:1}],{duration:250})}}
 let sw=null;const scr=$('#scroller');
-scr.addEventListener('scroll',foodSpy,{passive:true});
+$('#v-food').addEventListener('scroll',foodSpy,{passive:true});
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='42';
+const APPV='43';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
