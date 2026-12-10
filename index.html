@@ -174,7 +174,7 @@ button.row.shop:first-child{border-top:0}
 .tc small{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .tc b{display:block;font-size:16px;font-weight:600;width:30px;height:30px;line-height:30px;margin:2px auto 8px;border-radius:50%}
 .tc.on b{background:var(--ink);color:var(--bg)}
-.blk{position:relative;height:150px;border-radius:14px;background:color-mix(in srgb,var(--acc) 20%,transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:6px 3px;gap:2px;transition:transform .15s}
+.blk{position:relative;height:84px;border-radius:14px;align-items:center;justify-content:center !important;background:color-mix(in srgb,var(--acc) 20%,transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:6px 3px;gap:2px;transition:transform .15s}
 .blk.cardio{background:color-mix(in srgb,var(--acc2) 18%,transparent)}
 .blk.r{background:var(--fill);opacity:.45}
 .blk span{font-size:11px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
@@ -194,6 +194,11 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:mani
 .sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sheet-h b{font-size:28px;font-weight:700}
 .sheet h2:first-child{margin-top:10px}
+.si{display:grid;place-items:center}
+.si svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.blk{color:var(--acc)}.blk.cardio{color:var(--acc2)}
+.bi{top:4px;left:auto;right:4px;transform:none;width:16px;height:16px}
+.bi svg{width:10px;height:10px}
 </style>
 </head>
 <body>
@@ -410,6 +415,11 @@ function renderHome(){
   ${toast?card(`<b>C'est l'heure de ta séance</b><p class="small">${esc(S.rem.msg)}</p>`):''}
   ${s?`<details class="sess-home tint ${s.cardio?'c':''}"><summary><div class="pt"><span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span><b>${esc(s.title)}</b><small>${S.done[key]?'Faite, bravo':(s.lines.length-1)+' exercices'}</small></div><button class="cb ${S.done[key]?'on':''}" data-done="${key}" aria-label="${S.done[key]?'Séance faite':'Marquer comme faite'}">${CHECK}</button></summary>${exList(s)}${doneBtn(todayIdx)}</details>`:card(`<span class="tag c">Repos actif</span><h3 class="big">Récupère</h3><p class="small">Marche 30 min, mobilité 10 min</p>`)}
   ${mealsH}`}
+const SICON={muscu:'<svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
+course:'<svg viewBox="0 0 24 24"><circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M11 15l1.5-6.5L9 10l-2 3M12.5 8.5l3 2.5 3 .5"/></svg>',
+velo:'<svg viewBox="0 0 24 24"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h6l3.5 7.5M9 9l3 7.5L15 9M8 6.5h3"/></svg>',
+cardio:'<svg viewBox="0 0 24 24"><path d="M12 21c4 0 7-2.7 7-6.5 0-3-2-5-3.5-6.5-.3 2-1.3 3-2.5 3.5C13.5 8 12 5 9 3c.3 3-3.5 5.5-3.5 10 0 4.3 2.7 8 6.5 8z"/></svg>'};
+const sKind=se=>!se.cardio?'muscu':/^Course/.test(se.title)?'course':/^Vélo/.test(se.title)?'velo':'cardio';
 let selOff=0,sx=null,jumpToday=true;const RANGE=[-42,84];
 const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const dOff=o=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+o);
@@ -420,7 +430,7 @@ const monthLbl=dt=>{const m=dt.toLocaleDateString('fr-FR',{month:'long',year:'nu
 function renderSport(){const W=week();
   const ICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',IX='<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>';
   let cols='';for(let o=RANGE[0];o<=RANGE[1];o++){const dt=dOff(o),di=(dt.getDay()+6)%7,se=W[di],st=stateD(o,se);
-    cols+=`<button class="tc${o===0?' on':''}${o===selOff?' sel':''}${di===0?' mon':''}" data-off="${o}" aria-label="${DAYS[di]} ${dt.getDate()}"><small>${DAYS[di][0]}</small><b>${dt.getDate()}</b>${se?`<span class="blk ${se.cardio?'cardio':''} ${st}">${st==='done'?`<i class="bi d">${ICK}</i>`:st==='miss'?`<i class="bi m">${IX}</i>`:''}<span>${esc(se.title.split(' · ')[0])}</span><em>${esc(se.dur)}</em></span>`:'<span class="blk r"></span>'}</button>`}
+    cols+=`<button class="tc${o===0?' on':''}${o===selOff?' sel':''}${di===0?' mon':''}" data-off="${o}" aria-label="${DAYS[di]} ${dt.getDate()}"><small>${DAYS[di][0]}</small><b>${dt.getDate()}</b>${se?`<span class="blk ${se.cardio?'cardio':''} ${st}">${st==='done'?`<i class="bi d">${ICK}</i>`:st==='miss'?`<i class="bi m">${IX}</i>`:''}<span class="si">${SICON[sKind(se)]}</span></span>`:'<span class="blk r"></span>'}</button>`}
   const sd=dOff(selOff),sdi=(sd.getDay()+6)%7,s=W[sdi],key=wkKeyD(sd)+'-'+sdi,sst=stateD(selOff,s);
   const lab=`${DAYS[sdi]} ${sd.getDate()} ${sd.toLocaleDateString('fr-FR',{month:'long'})}${selOff===0?' · aujourd\'hui':''}`;
   const detail=s?card(`<span class="tag ${s.cardio?'c':''}">${esc(lab)} · ${esc(s.dur)}</span><h3 class="big">${esc(s.title)}</h3>${exList(s)}${sst==='before'?'':`<button class="btn ${S.done[key]?'ghost':''}" data-done="${key}">${S.done[key]?CHECK+' Séance faite':'Marquer comme faite'}</button>`}`,'sess-d'):card(`<span class="tag c">${esc(lab)}</span><h3 class="big">Repos actif</h3><p class="sub" style="margin-top:6px">Marche 30 min, mobilité 10 min, dors 8 h.</p>`,'sess-d');
@@ -544,7 +554,7 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;if(v==='sport'){jumpToday=true;renderSport()}if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='19';
+const APPV='20';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
