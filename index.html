@@ -267,12 +267,28 @@ body[data-v=food] .plan{margin-bottom:4px}
 .notrans .tbls .blk,.notrans .tbls .si,.notrans .tbls .bi,.notrans .wnav .wb{transition:none !important}
 .recap{border-radius:26px;padding:18px 18px 16px 20px;margin:0 -4px}
 .recap .rt{font-size:22px}
+.sess2{--tint:color-mix(in srgb,var(--acc) 14%,transparent);background-color:var(--tint);border-radius:26px;padding:16px 16px 16px 18px;margin:0 0 6px;cursor:pointer;
+ transition:background-color .56s cubic-bezier(.32,.72,0,1),padding .56s cubic-bezier(.32,.72,0,1),margin .56s cubic-bezier(.32,.72,0,1)}
+.sess2.c{--tint:color-mix(in srgb,var(--acc2) 14%,transparent)}
+.sess2.rest{--tint:var(--fill)}
+.s-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.s-title{font-size:22px;font-weight:700;margin:1px 0}
+.s-sub{font-size:14px;color:var(--mute)}
+.s-more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .56s cubic-bezier(.32,.72,0,1),opacity .35s}
+.s-in{overflow:hidden;min-height:0}
+.sess2 .cb{transition:opacity .3s,transform .4s cubic-bezier(.32,.72,0,1)}
+body[data-v=sport] .sess2{background-color:transparent;padding:18px 4px 8px;cursor:default}
+body[data-v=sport] .s-more{grid-template-rows:1fr;opacity:1;transition:grid-template-rows .56s cubic-bezier(.32,.72,0,1),opacity .4s .15s}
+body[data-v=sport] .sess2 .cb{opacity:0;transform:scale(.6);pointer-events:none}
+body:not([data-v=home]):not([data-v=sport]) #sess{display:none}
+body[data-v=home] .plan{margin-bottom:22px}
+.notrans .sess2,.notrans .s-more{transition:none !important}
 </style>
 </head>
 <body>
 
 
-<div class="scroller" id="scroller"><main class="app"><div id="plan" class="plan"></div>
+<div class="scroller" id="scroller"><main class="app"><div id="plan" class="plan"></div><div id="sess" class="sess2"></div>
   <section id="v-home"></section>
   <section id="v-sport" hidden></section>
   <section id="v-food" hidden></section>
@@ -482,7 +498,7 @@ function renderHome(){
   else mealsH=card('<p class="sub">Coche plus d\'aliments dans Cuisine pour voir tes repas.</p>');
   $('#v-home').innerHTML=`
   ${toast?card(`<b>C'est l'heure de ta séance</b><p class="small">${esc(S.rem.msg)}</p>`):''}
-  ${s?`<details class="sess-home tint ${s.cardio?'c':''}"><summary><div class="pt"><span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span><b>${esc(s.title)}</b><small>${S.done[key]?'Faite, bravo':(s.lines.length-1)+' exercices'}</small></div><button class="cb ${S.done[key]?'on':''}" data-done="${key}" aria-label="${S.done[key]?'Séance faite':'Marquer comme faite'}">${CHECK}</button></summary>${exList(s)}${doneBtn(todayIdx)}</details>`:card(`<span class="tag c">Repos actif</span><h3 class="big">Récupère</h3><p class="small">Marche 30 min, mobilité 10 min</p>`)}
+  
   ${mealsH}`}
 const SICON={muscu:'<svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
 course:'<svg viewBox="0 0 24 24"><circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M11 15l1.5-6.5L9 10l-2 3M12.5 8.5l3 2.5 3 .5"/></svg>',
@@ -506,7 +522,7 @@ function renderSport(){const W=week();
   const detail=`<div class="recap ${s?(s.cardio?'c':''):'rest'}">${s?`<span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span>`:''}${s?`<div class="rt">${esc(s.title)}</div><p class="sub">${esc(s.dur)}${s.cardio?' · '+esc(s.meta):' · '+(s.lines.length-1)+' exercices'+(/circuit/.test(rx)?' en circuit':'')}</p>${s.cardio?`<p class="rex">${esc(s.lines[1])}</p>`:`<ol class="rexl">${s.lines.slice(1).map(l=>`<li><span>${esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))}</span><em>${esc(rx.replace(/ en circuit/,''))}</em></li>`).join('')}</ol>`}${sst==='before'?'':S.done[key]?`<button class="pbtn ghost" data-done="${key}">${CHECK} Séance faite</button>`:`<button class="obtn" data-play="${selOff}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Commencer</button>`}`:`<div class="rt">Repos</div><p class="sub">Marche 30 min, mobilité 10 min, dors 8 h.</p>`}</div>`;
   const old=$('#tbls');if(jumpToday){sx=null;jumpToday=false}else if(old)sx=old.scrollLeft;
   $('#plan').innerHTML=`<div class="wnav"><button class="mbtn" data-act="today" aria-label="Revenir à aujourd'hui"><b id="mlbl">${monthLbl(dOff(-todayIdx))}</b><span class="dotd" id="todot" hidden></span></button><span class="wr"><button class="wb" data-act="sheet" aria-label="Réglages sport"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
-  <div class="tbls" id="tbls">${cols}</div>`;$('#v-sport').innerHTML=detail;
+  <div class="tbls" id="tbls">${cols}</div>`;$('#v-sport').innerHTML='';renderSess();
   $('#sheet-body').innerHTML=`<h2>Matériel disponible</h2>${card(`<div class="chips">${Object.entries(EQ).map(([k,v])=>`<button class="chip" data-eq="${k}" aria-pressed="${S.eq.includes(k)}">${v}</button>`).join('')}</div><p class="small" style="margin-top:10px">Sans matériel coché, tout passe au poids du corps.</p>`)}
   <h2>Sports d'endurance</h2>${card(`<div class="chips">${Object.entries(SP).map(([k,v])=>`<button class="chip" data-sp="${k}" aria-pressed="${S.sports.includes(k)}">${v}</button>`).join('')}</div>`)}
   <h2>Rythme</h2>${card(`<div class="rows" style="margin:0"><label class="row"><span>Séances / semaine <b class="nv">${S.n}</b></span><input data-k="n" type="range" min="2" max="6" value="${S.n}"></label><label class="row"><span>Niveau</span><select data-k="lvl">${[['deb','Débutant'],['int','Intermédiaire'],['av','Confirmé']].map(([v,l])=>`<option value="${v}" ${S.lvl===v?'selected':''}>${l}</option>`).join('')}</select></label></div>`)}
@@ -532,6 +548,14 @@ function renderPlayer(){if(!PL)return;const se=PL.se,n=se.lines.length,i=PL.i,li
   ${isEx?`<div class="pl-rx">${PL.nsets} × ${esc(PL.reps)}</div>`:''}<p class="pl-sub">${sub}</p>
   ${sets?`<div class="sets">${Array.from({length:sets},(_,k)=>`<button class="${dn.includes(k)?'f':''}" data-set="${k}">${dn.includes(k)?CHECK:k+1}</button>`).join('')}</div><p class="small">Touche un rond à chaque série terminée</p>`:''}</div>
   <div class="pl-nav">${i>0?`<button class="btn ghost" data-pl="prev">Précédent</button>`:'<span></span>'}${i<n-1?`<button class="btn" data-pl="next">Suivant</button>`:`<button class="btn" data-pl="finish">Terminer la séance</button>`}</div></div>`}
+
+function renderSess(){const el=$('#sess');if(!el)return;const W=week(),o=selOff,dt=dOff(o),di=(dt.getDay()+6)%7,se=W[di],key=wkKeyD(dt)+'-'+di,st=stateD(o,se);
+  if(!se){el.className='sess2 rest';el.innerHTML=`<div class="s-head"><div class="s-txt"><span class="tag c">Repos actif</span><div class="s-title">Récupère</div><div class="s-sub">Marche 30 min, mobilité 10 min, dors 8 h</div></div></div><div class="s-more"><div class="s-in"></div></div>`;return}
+  const rx=!se.cardio?se.meta.split(',')[0]:'';const done=!!S.done[key];
+  el.className='sess2'+(se.cardio?' c':'');
+  el.innerHTML=`<div class="s-head"><div class="s-txt"><span class="tag ${se.cardio?'c':''}">${esc(se.cardio?'Cardio':'Musculation')} · ${esc(se.dur)}</span><div class="s-title">${esc(se.title)}</div><div class="s-sub">${done?'Faite, bravo':se.cardio?esc(se.meta):(se.lines.length-1)+' exercices'+(/circuit/.test(rx)?' en circuit':'')}</div></div>${st==='before'?'':`<button class="cb ${done?'on':''}" data-done="${key}" aria-label="${done?'Séance faite':'Marquer comme faite'}">${CHECK}</button>`}</div>
+  <div class="s-more"><div class="s-in">${se.cardio?`<p class="rex">${esc(se.lines[1])}</p>`:`<ol class="rexl">${se.lines.slice(1).map(l=>`<li><span>${esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))}</span><em>${esc(rx.replace(/ en circuit/,''))}</em></li>`).join('')}</ol>`}
+  ${st==='before'||done?'':`<button class="obtn" data-play="${o}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Commencer</button>`}</div></div>`}
 function renderFood(){const P=plan(),M=meals();
   const fo=selOff,fdt=dOff(fo),fdi=(fdt.getDay()+6)%7;
   const dayT=fo===0?'Aujourd\'hui':fo===1?'Demain':fo===-1?'Hier':`${DAYS[fdi]} ${fdt.getDate()}`;
@@ -643,12 +667,12 @@ document.addEventListener('dragover',e=>{if(e.target.closest('.drop'))e.preventD
 document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefault();loadFile(e.dataTransfer.files[0])}});
 const VIEWS=['home','sport','food','progress','me'];
 let curV=null;
+document.addEventListener('click',e=>{if(document.body.dataset.v==='home'&&e.target.closest('#sess')&&!e.target.closest('button'))go('sport')});
 function go(v){if(v===curV&&['home','sport','food'].includes(v)){selOff=0;jumpToday=true;renderAll();return}try{history.replaceState(null,'','#'+v)}catch(e){}route()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute('href').slice(1))}});
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';const prev=curV;curV=v;document.body.dataset.v=v;
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let morph=null;
-  if(!RM&&prev==='home'&&v==='sport'){const el=$('#v-home .sess-home');if(el){const r=el.getBoundingClientRect();if(selOff!==0){selOff=0;renderSport()}morph={dir:'in',r,el}}}
-  if(!RM&&prev==='sport'&&v==='home'&&selOff===0){const el=$('#v-sport .recap'),h=$('#v-home .sess-home');if(el&&h){morph={dir:'out',r:el.getBoundingClientRect(),el}}}
+  if(v==='home'&&selOff!==0){selOff=0;renderSport()}
   VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;
   if(['home','sport','food'].includes(v)&&jumpToday)renderSport();
@@ -680,7 +704,7 @@ let sw=null;const scr=$('#scroller');
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='40';
+const APPV='41';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
