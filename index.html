@@ -313,6 +313,9 @@ nav.tabbar{left:0;right:0;transform:none;width:auto;bottom:0;border-radius:0;pad
 nav.tabbar a{pointer-events:auto;flex:0 0 64px;min-height:44px;background:none !important;color:var(--mute);display:grid;place-items:center;border-radius:0;padding:0}
 nav.tabbar a[aria-current=page]{color:var(--ink)}
 nav.tabbar svg{width:26px;height:26px;transition:color .2s}
+body[data-v=food] #v-food{scroll-snap-type:y mandatory}
+.fday{scroll-snap-align:start;scroll-margin-top:0}
+.fday[data-o="0"]{scroll-snap-stop:always}
 </style>
 </head>
 <body>
@@ -751,12 +754,22 @@ let sw=null;const scr=$('#scroller');
 $('#v-food').addEventListener('scroll',foodSpy,{passive:true});
 {const F=$('#v-food');let fromHist=false;
  const todayTop=()=>{const sec=$('.fday[data-o="0"]');return sec?F.scrollTop+sec.getBoundingClientRect().top-F.getBoundingClientRect().top-6:0};
- F.addEventListener('touchstart',()=>{fromHist=F.scrollTop<todayTop()-4},{passive:true});
- F.addEventListener('scroll',()=>{if(!fromHist)return;const T=todayTop();if(F.scrollTop>T){F.style.overflowY='hidden';F.scrollTop=T;requestAnimationFrame(()=>{F.style.overflowY='';F.scrollTop=T});fromHist=false}},{passive:true});}
-scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
-scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
-  if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='58';
+ let pull=null;
+ F.addEventListener('touchstart',e=>{const T=todayTop();fromHist=F.scrollTop<T-4;pull=Math.abs(F.scrollTop-T)<=4?{y:e.touches[0].clientY,open:false}:null},{passive:true});
+ F.addEventListener('touchmove',e=>{if(!pull||pull.open||(sw&&sw.dir==='h'))return;const dy=e.touches[0].clientY-pull.y;if(dy<=0){F.style.transform='';return}
+   if(e.cancelable)e.preventDefault();
+   if(dy<120){F.style.transform=`translateY(${Math.pow(dy,.82)*.55}px)`}
+   else{pull.open=true;F.style.transition='transform .3s ease-out';F.style.transform='';setTimeout(()=>F.style.transition='',320);spyLock=0;F.scrollBy({top:-Math.min(420,innerHeight*.5),behavior:'smooth'})}},{passive:false});
+ F.addEventListener('touchend',()=>{if(F.style.transform){F.style.transition='transform .3s ease-out';F.style.transform='';setTimeout(()=>F.style.transition='',320)}pull=null},{passive:true});
+ F.addEventListener('scroll',()=>{return;const T=todayTop();if(F.scrollTop>T){F.style.overflowY='hidden';F.scrollTop=T;requestAnimationFrame(()=>{F.style.overflowY='';F.scrollTop=T});fromHist=false}},{passive:true});}
+scr.addEventListener('touchstart',e=>{const t=e.touches[0];sw=e.target.closest('#tbls,input,select,textarea')||e.touches.length>1?null:{x:t.clientX,y:t.clientY,dir:null}},{passive:true});
+scr.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+  if(!sw.dir){if(Math.abs(dx)<3&&Math.abs(dy)<3)return;sw.dir=Math.abs(dx)>Math.abs(dy)*.9?'h':'v'}
+  if(sw.dir==='h'){if(e.cancelable)e.preventDefault();const sec=$('#v-'+curV);if(sec)sec.style.transform=`translateX(${dx*.22}px)`}},{passive:false});
+scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!=='h')return;const dx=e.changedTouches[0].clientX-g.x;const sec=$('#v-'+curV);
+  if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
+  if(Math.abs(dx)>45){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
+const APPV='60';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
