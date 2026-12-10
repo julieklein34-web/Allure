@@ -727,10 +727,14 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
     if(!['home','sport','food'].includes(prev)&&['home','sport','food'].includes(v))$('#plan').animate([{opacity:0},{opacity:1}],{duration:250})}}
 let sw=null;const scr=$('#scroller');
 $('#v-food').addEventListener('scroll',foodSpy,{passive:true});
+{const F=$('#v-food');let fromHist=false;
+ const todayTop=()=>{const sec=$('.fday[data-o="0"]');return sec?F.scrollTop+sec.getBoundingClientRect().top-F.getBoundingClientRect().top-6:0};
+ F.addEventListener('touchstart',()=>{fromHist=F.scrollTop<todayTop()-4},{passive:true});
+ F.addEventListener('scroll',()=>{if(!fromHist)return;const T=todayTop();if(F.scrollTop>T){F.style.overflowY='hidden';F.scrollTop=T;requestAnimationFrame(()=>{F.style.overflowY='';F.scrollTop=T});fromHist=false}},{passive:true});}
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='45';
+const APPV='46';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
