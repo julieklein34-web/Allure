@@ -252,7 +252,6 @@ body[data-v=home] .plan{margin-bottom:26px}
 .wnav b#mlbl.hid{opacity:0}
 body[data-v=food] #plan{display:block}
 body[data-v=food] .tbls .blk{height:0;margin:0;padding:0;opacity:0}
-body[data-v=food] .wnav .wb{opacity:0;pointer-events:none}
 body[data-v=food] .tbls .tc.sel:not(.on){opacity:1}
 body[data-v=food] .tbls .tc.sel:not(.on) b{background:var(--ink);color:var(--bg)}
 body[data-v=food] .tbls .tc.on.sel b{background:none;color:var(--acc)}
@@ -280,9 +279,18 @@ body[data-v=food] .plan{margin-bottom:4px}
 body[data-v=sport] .sess2{background-color:transparent;padding:18px 4px 8px;cursor:default}
 body[data-v=sport] .s-more{grid-template-rows:1fr;opacity:1;transition:grid-template-rows .56s cubic-bezier(.32,.72,0,1),opacity .4s .15s}
 body[data-v=sport] .sess2 .cb{opacity:0;transform:scale(.6);pointer-events:none}
-body:not([data-v=home]):not([data-v=sport]) #sess{display:none}
+
 body[data-v=home] .plan{margin-bottom:22px}
 .notrans .sess2,.notrans .s-more{transition:none !important}
+body:not([data-v=home]):not([data-v=sport]):not([data-v=food]) #sess{display:none}
+.sess2{max-height:640px;overflow:hidden;transition:background-color .56s cubic-bezier(.32,.72,0,1),padding .56s cubic-bezier(.32,.72,0,1),margin .56s cubic-bezier(.32,.72,0,1),max-height .56s cubic-bezier(.32,.72,0,1),opacity .4s}
+body[data-v=food] .sess2{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin:0;pointer-events:none}
+body[data-v=food] #plan{position:sticky;top:0;z-index:4;margin:calc(-1*(env(safe-area-inset-top,0px) + 18px)) -16px 0;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 6px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+body[data-v=food] .wnav .wb{opacity:1;pointer-events:auto}
+.fday{padding-bottom:8px}
+.fday .ckt{margin-top:18px}
+.fday:first-child .ckt{margin-top:4px}
+#v-food{padding-bottom:40vh}
 </style>
 </head>
 <body>
@@ -296,7 +304,7 @@ body[data-v=home] .plan{margin-bottom:22px}
   <section id="v-me" hidden></section>
 </main></div>
 <div class="player" id="player" hidden></div>
-<div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-h"><b>Réglages sport</b><button class="btn inline" data-act="sheet">OK</button></div><div id="sheet-body"></div></div></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-h"><b id="sheet-t">Réglages sport</b><button class="btn inline" data-act="sheet">OK</button></div><div id="sheet-body"></div><div id="sheet-food" hidden></div></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 <nav class="tabbar glass" id="tabs">
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg>Accueil</a>
@@ -557,15 +565,16 @@ function renderSess(){const el=$('#sess');if(!el)return;const W=week(),o=selOff,
   <div class="s-more"><div class="s-in">${se.cardio?`<p class="rex">${esc(se.lines[1])}</p>`:`<ol class="rexl">${se.lines.slice(1).map(l=>`<li><span>${esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))}</span><em>${esc(rx.replace(/ en circuit/,''))}</em></li>`).join('')}</ol>`}
   ${st==='before'||done?'':`<button class="obtn" data-play="${o}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Commencer</button>`}</div></div>`}
 function renderFood(){const P=plan(),M=meals();
-  const fo=selOff,fdt=dOff(fo),fdi=(fdt.getDay()+6)%7;
-  const dayT=fo===0?'Aujourd\'hui':fo===1?'Demain':fo===-1?'Hier':`${DAYS[fdi]} ${fdt.getDate()}`;
-  let menu='';if(M){const nx=upcoming(1)[0];menu='<div class="meals-bare">'+SLOTT.map(([k,l,hh,mi,sh])=>{const r=M[fdi][k];if(!r)return'';const t=new Date(fdt);t.setHours(hh,mi,0,0);
+  const nx=upcoming(1)[0];
+  const menuFor=fo=>{const fdt=dOff(fo),fdi=(fdt.getDay()+6)%7;if(!M)return'<p class="sub" style="margin:8px 4px">Coche plus d\'aliments dans Goûts pour voir tes repas.</p>';
+    return '<div class="meals-bare">'+SLOTT.map(([k,l,hh,mi,sh])=>{const r=M[fdi][k];if(!r)return'';const t=new Date(fdt);t.setHours(hh,mi,0,0);
     const isNext=fo===0&&nx&&nx.i===0&&nx.k===k,past=t.getTime()+90*6e4<now.getTime(),p=portion(r,sh);
-    return`<details class="mrow${isNext?' next':''}${past?' past':''}"><summary><time>${hm(t)}</time><span><b>${esc(r.n)}</b><small>${l}${k==='lunch'?' · restes':''}${k==='din'?' · cuisine le double':''} · ${Math.round(r.kcal*p)} kcal</small></span></summary><div class="mbody"><p>${esc(r.how)}</p><div class="ing">${r.ing.map(x=>`<span class="${S.foods.includes(x)?'':'no'}">${esc(NAME[x])}</span>`).join('')}</div><p class="small" style="margin-top:6px">Portion × ${num(p)} · ${Math.round(r.prot*p)} g de protéines</p></div></details>`}).join('')+'</div>'}
-  else menu='<p class="sub" style="margin:8px 4px">Coche plus d\'aliments dans Goûts pour voir tes repas.</p>';
-  const segH=`<div class="chips" style="margin:22px 0 16px">${[['rec','Recettes'],['gouts','Goûts'],['shop','Courses']].map(([k,l])=>`<button class="chip" data-seg="${k}" aria-pressed="${seg===k}">${l}</button>`).join('')}<button class="chip ico" data-act="reroll" aria-label="Proposer d'autres repas"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>`;
+    return`<details class="mrow${isNext?' next':''}${past?' past':''}" data-k="${fo===0?k:''}"><summary><time>${hm(t)}</time><span><b>${esc(r.n)}</b><small>${l}${k==='lunch'?' · restes':''}${k==='din'?' · cuisine le double':''} · ${Math.round(r.kcal*p)} kcal</small></span></summary><div class="mbody"><p>${esc(r.how)}</p><div class="ing">${r.ing.map(x=>`<span class="${S.foods.includes(x)?'':'no'}">${esc(NAME[x])}</span>`).join('')}</div><p class="small" style="margin-top:6px">Portion × ${num(p)} · ${Math.round(r.prot*p)} g de protéines</p></div></details>`}).join('')+'</div>'};
+  const dayT=fo=>{const d=dOff(fo),di=(d.getDay()+6)%7;return fo===0?'Aujourd\'hui':fo===1?'Demain':`${DAYS[di]} ${d.getDate()} ${d.toLocaleDateString('fr-FR',{month:'long'})}`};
+  const days=Array.from({length:28},(_,o)=>`<section class="fday" data-o="${o}"><div class="ckt">${dayT(o)}</div>${menuFor(o)}</section>`).join('');
+  const segH=`<div class="chips" style="margin:6px 0 16px">${[['rec','Recettes'],['gouts','Goûts'],['shop','Courses']].map(([k,l])=>`<button class="chip" data-seg="${k}" aria-pressed="${seg===k}">${l}</button>`).join('')}<button class="chip ico" data-act="reroll" aria-label="Proposer d'autres repas" title="Autres repas"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>`;
   let body='';
-  if(!seg){}
+  if(!seg){body='<p class="sub" style="margin:4px">Choisis une rubrique. La flèche circulaire propose d\'autres repas pour la semaine.</p>'}
   else if(seg==='gouts'){body=`<p class="sub" style="margin:0 4px 12px">${S.foods.length} aliments sur ${ALLF.length}. Les recettes se classent selon ce que tu aimes.</p><div class="chips" style="margin-bottom:12px"><button class="chip" data-act="allfood">Tout cocher</button><button class="chip" data-act="nofood">Tout décocher</button></div>`+
     Object.entries(FOODS).map(([c,o])=>card(`<div class="lbl" style="margin-bottom:10px">${c}</div><div class="chips">${Object.entries(o).map(([k,v])=>`<button class="chip" data-food="${k}" aria-pressed="${S.foods.includes(k)}">${esc(v)}</button>`).join('')}</div>`)).join('')}
   else if(seg==='shop'){if(!M)body=card('<p class="sub">Pas encore de repas prévus.</p>');else{
@@ -581,7 +590,7 @@ function renderFood(){const P=plan(),M=meals();
       <div class="ing">${r.ing.map(x=>`<span class="${S.foods.includes(x)?'':'no'}">${esc(NAME[x])}</span>`).join('')}</div>
       <div class="nums"><span>Portion <b>× ${num(mult)}</b></span><span><b>${Math.round(r.kcal*mult)}</b> kcal</span><span><b>${Math.round(r.prot*mult)} g</b> prot.</span></div>
       ${vs.length?`<ul class="var">${vs.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}`,'rcard')}).join(''):card('<p class="sub">Aucune recette ne colle encore : coche quelques aliments de plus dans Goûts.</p>'))}
-  $('#v-food').innerHTML=`<div class="ckt">${dayT}</div>${menu}${segH}${body}`}
+  const keepY=$('#scroller').scrollTop;$('#v-food').innerHTML=days;$('#sheet-food').innerHTML=segH+body;}
 
 function renderProgress(){
   const P=plan(),W=week();const planned=W.filter(Boolean).length,done=W.filter((s,d)=>s&&S.done[wkKey+'-'+d]).length;
@@ -655,8 +664,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
     if(c==='finish'){S.done[PL.key]=true;PL=null;$('#player').hidden=true;renderAll();return}renderPlayer();$('#player').scrollTop=0;return}const ds=t.dataset;const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
   if(ds.eq)S.eq=tog(S.eq,ds.eq);else if(ds.sp)S.sports=tog(S.sports,ds.sp);else if(ds.food)S.foods=tog(S.foods,ds.food);else if(ds.rd)S.rem.days=tog(S.rem.days,+ds.rd);
   else if(ds.shop){S.shop[ds.shop]=!S.shop[ds.shop]}else if(ds.f)filt=ds.f;else if(ds.seg)seg=seg===ds.seg?null:ds.seg;
+  else if(ds.off!==undefined&&curV==='food'){const o=+ds.off;foodScrollTo(Math.max(0,o));return}
   else if(ds.off!==undefined){selOff=+ds.off;if(document.body.dataset.v==='home')setTimeout(()=>go('sport'))}
-  else if(ds.act==='sheet'){const sh=$('#sheet');sh.hidden=!sh.hidden;return}
+  else if(ds.act==='sheet'){const sh=$('#sheet'),f=curV==='food';if(sh.hidden){$('#sheet-t').textContent=f?'Cuisine':'Réglages sport';$('#sheet-body').hidden=f;$('#sheet-food').hidden=!f;sh.scrollTop=0}sh.hidden=!sh.hidden;return}
   else if(ds.act==='today'){selOff=0;jumpToday=true}
   else if(ds.day){selDay=+ds.day;selOff=selDay-todayIdx;if(t.closest('#v-home'))jumpToday=true;if(t.closest('#v-home')){renderSport();location.hash='#sport';return}}
   else if(ds.done){S.done[ds.done]=!S.done[ds.done]}
@@ -667,12 +677,20 @@ document.addEventListener('dragover',e=>{if(e.target.closest('.drop'))e.preventD
 document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefault();loadFile(e.dataTransfer.files[0])}});
 const VIEWS=['home','sport','food','progress','me'];
 let curV=null;
+function markSel(o){document.querySelectorAll('#tbls .tc.sel').forEach(c=>c.classList.remove('sel'));const c=$(`#tbls .tc[data-off="${o}"]`);if(c)c.classList.add('sel')}
+function planBottom(){return $('#plan').getBoundingClientRect().bottom}
+function foodScrollTo(o){const sec=$(`.fday[data-o="${o}"]`);if(!sec)return;const SC=$('#scroller');selOff=o;markSel(o);spyLock=Date.now();
+  SC.scrollTo({top:SC.scrollTop+sec.getBoundingClientRect().top-planBottom()-4,behavior:'smooth'})}
+let spyLock=0;
+function foodSpy(){if(curV!=='food'||Date.now()-spyLock<700)return;const pb=planBottom()+12;let o=0;document.querySelectorAll('.fday').forEach(sec=>{if(sec.getBoundingClientRect().top<=pb)o=+sec.dataset.o});
+  if(o!==selOff){selOff=o;markSel(o);const tb=$('#tbls');const c=$(`#tbls .tc[data-off="${o}"]`);if(tb&&c){const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left||cr.right>tr.right){const dt=dOff(o);scrollToOff(o-((dt.getDay()+6)%7),true)}}}}
+
 document.addEventListener('click',e=>{if(document.body.dataset.v==='home'&&e.target.closest('#sess')&&!e.target.closest('button'))go('sport')});
 function go(v){if(v===curV&&['home','sport','food'].includes(v)){selOff=0;jumpToday=true;renderAll();return}try{history.replaceState(null,'','#'+v)}catch(e){}route()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute('href').slice(1))}});
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';const prev=curV;curV=v;document.body.dataset.v=v;
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let morph=null;
-  if(v==='home'&&selOff!==0){selOff=0;renderSport()}
+  if((v==='home'||v==='food')&&selOff!==0){selOff=0;renderSport()}
   VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;
   if(['home','sport','food'].includes(v)&&jumpToday)renderSport();
@@ -697,14 +715,17 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
       setTimeout(()=>{tgt.style.visibility='';g.remove()},D);
     }return}
   if(prev&&prev!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const dir=VIEWS.indexOf(v)>VIEWS.indexOf(prev)?1:-1;
+    const hf=(prev==='home'&&v==='food')||(prev==='food'&&v==='home');
+    if(hf){if(v==='food'){$('#v-food .fday .ckt').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'});[...document.querySelectorAll('#v-food .fday')].slice(1).forEach(x=>x.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:560}))}return}
     const pair=['home','sport','food'].includes(prev)&&['home','sport','food'].includes(v);
     $('#v-'+v).animate(pair?[{opacity:0},{opacity:1}]:[{transform:`translateX(${dir*56}px)`,opacity:0},{transform:'none',opacity:1}],{duration:pair?260:300,easing:'cubic-bezier(.2,.8,.2,1)'});
     if(!['home','sport','food'].includes(prev)&&['home','sport','food'].includes(v))$('#plan').animate([{opacity:0},{opacity:1}],{duration:250})}}
 let sw=null;const scr=$('#scroller');
+scr.addEventListener('scroll',foodSpy,{passive:true});
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='41';
+const APPV='42';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
