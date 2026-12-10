@@ -151,7 +151,15 @@ button.row.shop:first-child{border-top:0}
 .mbody .ing{margin-top:6px}
 .meals-bare{padding:6px 4px 0}
 .sess-home summary::after{display:none}
-.sess-home{border-radius:42px;padding:18px 26px 18px}
+.sess-home{border-radius:999px;padding:10px 22px 10px 10px}
+.sess-home[open]{border-radius:30px;padding:10px 16px 16px 10px}
+.sess-home summary{justify-content:flex-start;gap:14px}
+.sess-home .ic{width:48px;height:48px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;flex:none}
+.sess-home .ic.c{background:var(--acc2)}
+.sess-home .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sess-home .pt b{display:block;font-size:18px;font-weight:600}
+.sess-home .pt small{display:block;font-size:14px;color:var(--mute)}
+.sess-home[open] .rows{margin-left:6px}
 .sess-home .tag{margin-bottom:2px}
 .wnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px}
 .wnav b#mlbl{font-size:22px;font-weight:700}
@@ -390,7 +398,7 @@ function renderHome(){
   else mealsH=card('<p class="sub">Coche plus d\'aliments dans Cuisine pour voir tes repas.</p>');
   $('#v-home').innerHTML=`<div class="wk-bare">${st}</div>
   ${toast?card(`<b>C'est l'heure de ta séance</b><p class="small">${esc(S.rem.msg)}</p>`):''}
-  ${s?`<details class="glass sess-home"><summary><div><span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span><h3 class="big">${esc(s.title)}</h3><p class="small">${S.done[key]?'Faite, bravo':s.lines.length-1+' exercices · '+esc(s.meta.split(',')[0])}</p></div></summary>${exList(s)}${doneBtn(todayIdx)}</details>`:card(`<span class="tag c">Repos actif</span><h3 class="big">Récupère</h3><p class="small">Marche 30 min, mobilité 10 min</p>`)}
+  ${s?`<details class="glass sess-home"><summary><span class="ic ${s.cardio?'c':''}">${S.done[key]?CHECK:s.cardio?'<svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'}</span><div class="pt"><b>${esc(s.title)}</b><small>${S.done[key]?'Faite, bravo':esc(s.cardio?'Cardio':'Musculation')+' · '+esc(s.dur)}</small></div></summary>${exList(s)}${doneBtn(todayIdx)}</details>`:card(`<span class="tag c">Repos actif</span><h3 class="big">Récupère</h3><p class="small">Marche 30 min, mobilité 10 min</p>`)}
   ${mealsH}`}
 let selOff=0,sx=null;const RANGE=[-42,84];
 const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -525,7 +533,7 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='14';
+const APPV='15';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
