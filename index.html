@@ -317,6 +317,9 @@ nav.tabbar svg{width:26px;height:26px;transition:color .2s}
 #v-food.futmode .fday.was,#v-food.futmode .hist{display:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tbls{overflow-y:hidden !important;overscroll-behavior-x:contain;touch-action:pan-x}
+#futGhost{position:fixed;bottom:0;overflow:hidden;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px);mask-image:linear-gradient(to bottom,transparent 0,#000 18px)}
+#futGhost .gin{will-change:transform}
+body:not([data-v=food]) #futGhost{display:none}
 </style>
 </head>
 <body>
@@ -712,7 +715,7 @@ function planBottom(){return $('#v-food').getBoundingClientRect().top}
 function foodScrollTo(o){if(window.foodExitHist)foodExitHist();const sec=$(`.fday[data-o="${o}"]`);if(!sec)return;const F=$('#v-food');selOff=o;markSel(o);spyLock=Date.now();
   F.scrollTo({top:F.scrollTop+sec.getBoundingClientRect().top-planBottom()-6,behavior:'smooth'})}
 let spyLock=0;
-function foodSpy(){if(curV!=='food'||Date.now()-spyLock<700)return;const pb=planBottom()+12;let o=0;document.querySelectorAll('.fday').forEach(sec=>{if(sec.getBoundingClientRect().top<=pb)o=+sec.dataset.o});
+function foodSpy(){if(curV!=='food'||Date.now()-spyLock<700)return;const pb=planBottom()+12;let o=0;document.querySelectorAll('#v-food .fday').forEach(sec=>{if(sec.offsetHeight&&sec.getBoundingClientRect().top<=pb)o=+sec.dataset.o});
   if(o!==selOff){selOff=o;markSel(o);const tb=$('#tbls');const c=$(`#tbls .tc[data-off="${o}"]`);if(tb&&c){const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left||cr.right>tr.right){const dt=dOff(o);scrollToOff(o-((dt.getDay()+6)%7),true)}}}}
 
 document.addEventListener('click',e=>{if(document.body.dataset.v==='home'&&e.target.closest('#sess')&&!e.target.closest('button'))go('sport')});
@@ -760,10 +763,13 @@ $('#v-food').addEventListener('scroll',foodSpy,{passive:true});
  const stopAnim=()=>{if(anim){cancelAnimationFrame(anim);anim=0}};
  const glide=(to,ms)=>{stopAnim();const from=F.scrollTop,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);F.scrollTop=from+(to-from)*e;anim=k<1?requestAnimationFrame(step):0};anim=requestAnimationFrame(step)};
  const visB=()=>Math.min(F.getBoundingClientRect().bottom,innerHeight);
+ const G=document.createElement('div');G.id='futGhost';G.hidden=true;document.body.appendChild(G);
+ const showGhost=()=>{const fr=F.getBoundingClientRect();G.style.top=fr.top+'px';G.style.left=fr.left+'px';G.style.width=fr.width+'px';G.innerHTML='<div class="gin">'+[...F.querySelectorAll('.fday.fut')].slice(0,4).map(x=>x.outerHTML.replace(' fut','')).join('')+'</div>';G.hidden=false;syncGhost()};
  const keep=fn=>{const ft=F.getBoundingClientRect().top;const ref=[...F.querySelectorAll('.fday')].find(x=>x.offsetHeight&&x.getBoundingClientRect().bottom>ft);const b=ref?ref.getBoundingClientRect().top:0;fn();if(ref&&ref.offsetHeight)F.scrollTop+=ref.getBoundingClientRect().top-b};
  const enterHist=()=>{const nx=$('.fday[data-o="1"]'),t0=t0el();if(!nx||!t0)return;if(nx.getBoundingClientRect().top<visB())return;
-   hist=true;F.classList.add('histmode');F.style.paddingBottom=Math.max(0,F.clientHeight-t0.offsetHeight-6)+'px'};
- const exitHist=()=>{if(!hist)return;hist=false;F.classList.remove('histmode');F.style.paddingBottom=''};
+   hist=true;F.classList.add('histmode');F.style.paddingBottom=Math.max(0,F.clientHeight-t0.offsetHeight-6)+'px';showGhost()};
+ const exitHist=()=>{if(!hist)return;hist=false;F.classList.remove('histmode');F.style.paddingBottom='';G.hidden=true;G.innerHTML=''};
+ const syncGhost=()=>{if(!hist||G.hidden)return;const t0=t0el();if(!t0)return;const fr=F.getBoundingClientRect();G.firstElementChild&&(G.firstElementChild.style.transform=`translateY(${t0.getBoundingClientRect().bottom-fr.top}px)`)};
  const pastH=()=>{const t0=t0el(),f=F.firstElementChild;return t0&&f?t0.getBoundingClientRect().top-f.getBoundingClientRect().top:0};
  const enterFut=()=>{const t0=t0el();if(!t0||t0.getBoundingClientRect().bottom>F.getBoundingClientRect().top)return;fut=true;keep(()=>F.classList.add('futmode'))};
  const exitFut=()=>{if(!fut)return;fut=false;keep(()=>F.classList.remove('futmode'));const T=todayTop();if(Math.abs(F.scrollTop-T)<60)F.scrollTop=T};
@@ -774,7 +780,7 @@ $('#v-food').addEventListener('scroll',foodSpy,{passive:true});
  F.addEventListener('touchend',()=>{touching=false;const p=pull;pull=null;if(!F.style.transform)return;
    F.style.transition='transform .5s cubic-bezier(.32,.72,0,1)';F.style.transform='';setTimeout(()=>F.style.transition='',520);
    if(p&&p.dy>130){spyLock=0;glide(Math.max(0,F.scrollTop-Math.min(520,innerHeight*.6)),700)}},{passive:true});
- F.addEventListener('scroll',()=>{const T=todayTop();if(!hist&&!fut&&F.scrollTop<T-10)enterHist();if(!hist&&!fut)enterFut();
+ F.addEventListener('scroll',()=>{syncGhost();const T=todayTop();if(!hist&&!fut&&F.scrollTop<T-10)enterHist();if(!hist&&!fut)enterFut();
    clearTimeout(idle);idle=setTimeout(function chk(){if(touching||anim){idle=setTimeout(chk,120);return}
      if(hist&&F.scrollTop>=F.scrollHeight-F.clientHeight-2)exitHist();if(fut&&F.scrollTop<=1)exitFut()},140)},{passive:true});}
 scr.addEventListener('touchstart',e=>{const t=e.touches[0];sw=e.target.closest('#tbls,input,select,textarea')||e.touches.length>1?null:{x:t.clientX,y:t.clientY,dir:null}},{passive:true});
@@ -784,7 +790,7 @@ scr.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.cli
 scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!=='h')return;const dx=e.changedTouches[0].clientX-g.x;const sec=$('#v-'+curV);
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='65';
+const APPV='66';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
