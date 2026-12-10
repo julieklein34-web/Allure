@@ -319,6 +319,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tbls{overflow-y:hidden !important;overscroll-behavior-x:contain;touch-action:pan-x}
 #futGhost{position:fixed;bottom:0;overflow:hidden;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px);mask-image:linear-gradient(to bottom,transparent 0,#000 18px)}
 #futGhost .gin{will-change:transform}
+#futGhost .gin .fday:first-child .ckt{margin-top:18px}
 body:not([data-v=food]) #futGhost{display:none}
 </style>
 </head>
@@ -764,7 +765,7 @@ $('#v-food').addEventListener('scroll',foodSpy,{passive:true});
  const glide=(to,ms)=>{stopAnim();const from=F.scrollTop,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);F.scrollTop=from+(to-from)*e;anim=k<1?requestAnimationFrame(step):0};anim=requestAnimationFrame(step)};
  const visB=()=>Math.min(F.getBoundingClientRect().bottom,innerHeight);
  const G=document.createElement('div');G.id='futGhost';G.hidden=true;document.body.appendChild(G);
- const showGhost=()=>{const fr=F.getBoundingClientRect();G.style.top=fr.top+'px';G.style.left=fr.left+'px';G.style.width=fr.width+'px';G.innerHTML='<div class="gin">'+[...F.querySelectorAll('.fday.fut')].slice(0,4).map(x=>x.outerHTML.replace(' fut','')).join('')+'</div>';G.hidden=false;syncGhost()};
+ const showGhost=()=>{const fr=F.getBoundingClientRect();G.style.top=fr.top+'px';G.style.left=fr.left+'px';G.style.width=fr.width+'px';G.innerHTML='<div class="gin">'+[...F.querySelectorAll('.fday.fut')].slice(0,4).map(x=>x.outerHTML.replace(' fut','')).join('')+'</div>';G.hidden=false;syncGhost();const loop=()=>{if(!hist||G.hidden)return;syncGhost();requestAnimationFrame(loop)};requestAnimationFrame(loop)};
  const keep=fn=>{const ft=F.getBoundingClientRect().top;const ref=[...F.querySelectorAll('.fday')].find(x=>x.offsetHeight&&x.getBoundingClientRect().bottom>ft);const b=ref?ref.getBoundingClientRect().top:0;fn();if(ref&&ref.offsetHeight)F.scrollTop+=ref.getBoundingClientRect().top-b};
  const enterHist=()=>{const nx=$('.fday[data-o="1"]'),t0=t0el();if(!nx||!t0)return;if(nx.getBoundingClientRect().top<visB())return;
    hist=true;F.classList.add('histmode');F.style.paddingBottom=Math.max(0,F.clientHeight-t0.offsetHeight-6)+'px';showGhost()};
@@ -790,7 +791,7 @@ scr.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.cli
 scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!=='h')return;const dx=e.changedTouches[0].clientX-g.x;const sec=$('#v-'+curV);
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='67';
+const APPV='68';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
