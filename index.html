@@ -588,7 +588,7 @@ function renderMe(){const nr=nextRem(),W=week();
    <label class="row"><span>Message</span><select id="remMsg">${['Juste 10 minutes. Le reste suivra.','Ne rate jamais deux fois.','Ton futur toi te remercie.','Sac prêt, baskets aux pieds.'].map(o=>`<option ${o===S.rem.msg?'selected':''}>${o}</option>`).join('')}</select></label>
    <div class="row"><span>Prochain</span><span class="v">${nr?`${DAYS[nr.di]} ${S.rem.t.replace(':',' h ')}${W[nr.di]?' · '+esc(W[nr.di].title):''}`:'Aucun'}</span></div></div>
    <button class="btn ghost" data-act="sync">Caler sur mes jours d'entraînement</button>
-   <p class="small" style="margin-top:10px">Le rappel s'affiche sur l'accueil à l'heure choisie. Pour une alerte sur ton téléphone, crée la même alarme dans ton agenda.</p>`)}`}
+   <p class="small" style="margin-top:10px">Le rappel s'affiche sur l'accueil à l'heure choisie. Pour une alerte sur ton téléphone, crée la même alarme dans ton agenda.</p>`)}<p class="small" style="text-align:center;margin:24px 0 0">Version ${APPV}</p>`}
 
 function drawPhotos(){['c0','c1'].forEach((id,j)=>{const c=$('#'+id);if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);
   if(!img){x.fillStyle=getComputedStyle(document.body).color;x.globalAlpha=.18;x.beginPath();x.arc(W/2,260,95,0,7);x.fill();x.beginPath();x.roundRect(W/2-140,385,280,420,90);x.fill();x.globalAlpha=1;return}
@@ -639,6 +639,9 @@ let sw=null;const scr=$('#scroller');
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
+const APPV='30';
+function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
+if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 renderAll();route();
