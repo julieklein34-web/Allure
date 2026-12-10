@@ -248,6 +248,8 @@ body[data-v=home] .wnav .wb{opacity:0;pointer-events:none}
 .wnav .wb{transition:opacity .3s}
 body[data-v=home] .plan{margin-bottom:26px}
 #v-home,#v-sport{will-change:transform}
+.wnav b#mlbl{font-size:13px;font-weight:600;color:var(--mute);transition:opacity .25s}
+.wnav b#mlbl.hid{opacity:0}
 </style>
 </head>
 <body>
@@ -498,7 +500,7 @@ function renderSport(){const W=week();
 function colW(){const tb=$('#tbls'),c=tb&&tb.querySelector('.tc');return c?c.getBoundingClientRect().width+4:1}
 function scrollToOff(o,smooth){const tb=$('#tbls');if(!tb)return;tb.scrollTo({left:(o-RANGE[0])*colW(),behavior:smooth?'smooth':'auto'})}
 function onTblScroll(e){const tb=$('#tbls');if(!tb||(e&&e.target!==tb))return;sx=tb.scrollLeft;const first=Math.round(tb.scrollLeft/colW())+RANGE[0];
-  $('#mlbl').textContent=monthLbl(dOff(first+3));const vis=first<=0&&first+6>=0;$('#gotoday').hidden=vis}
+  const md=dOff(first+3),ml=$('#mlbl');ml.textContent=monthLbl(md);ml.classList.toggle('hid',md.getMonth()===now.getMonth()&&md.getFullYear()===now.getFullYear());const vis=first<=0&&first+6>=0;$('#gotoday').hidden=vis}
 
 let PL=null;
 function openPlayer(o){const dt=dOff(o),di=(dt.getDay()+6)%7,se=week()[di];if(!se)return;
@@ -610,7 +612,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
     if(c==='finish'){S.done[PL.key]=true;PL=null;$('#player').hidden=true;renderAll();return}renderPlayer();$('#player').scrollTop=0;return}const ds=t.dataset;const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
   if(ds.eq)S.eq=tog(S.eq,ds.eq);else if(ds.sp)S.sports=tog(S.sports,ds.sp);else if(ds.food)S.foods=tog(S.foods,ds.food);else if(ds.rd)S.rem.days=tog(S.rem.days,+ds.rd);
   else if(ds.shop){S.shop[ds.shop]=!S.shop[ds.shop]}else if(ds.f)filt=ds.f;else if(ds.seg)seg=ds.seg;
-  else if(ds.off!==undefined){selOff=+ds.off;if(document.body.dataset.v==='home')setTimeout(()=>{location.hash='#sport'})}
+  else if(ds.off!==undefined){selOff=+ds.off;if(document.body.dataset.v==='home')setTimeout(()=>go('sport'))}
   else if(ds.act==='sheet'){const sh=$('#sheet');sh.hidden=!sh.hidden;return}
   else if(ds.act==='today'){selOff=0;jumpToday=true;renderSport();return}
   else if(ds.day){selDay=+ds.day;selOff=selDay-todayIdx;if(t.closest('#v-home'))jumpToday=true;if(t.closest('#v-home')){renderSport();location.hash='#sport';return}}
@@ -622,18 +624,21 @@ document.addEventListener('dragover',e=>{if(e.target.closest('.drop'))e.preventD
 document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefault();loadFile(e.dataTransfer.files[0])}});
 const VIEWS=['home','sport','food','progress','me'];
 let curV=null;
+function go(v){try{history.replaceState(null,'','#'+v)}catch(e){}route()}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute('href').slice(1))}});
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';const prev=curV;curV=v;document.body.dataset.v=v;
   VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;
   if((v==='home'||v==='sport')&&jumpToday)renderSport();
   if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}
   if(prev&&prev!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const dir=VIEWS.indexOf(v)>VIEWS.indexOf(prev)?1:-1;
-    $('#v-'+v).animate([{transform:`translateX(${dir*56}px)`,opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+    const pair=['home','sport'].includes(prev)&&['home','sport'].includes(v);
+    $('#v-'+v).animate(pair?[{opacity:0},{opacity:1}]:[{transform:`translateX(${dir*56}px)`,opacity:0},{transform:'none',opacity:1}],{duration:pair?260:300,easing:'cubic-bezier(.2,.8,.2,1)'});
     if(!['home','sport'].includes(prev)&&['home','sport'].includes(v))$('#plan').animate([{opacity:0},{opacity:1}],{duration:250})}}
 let sw=null;const scr=$('#scroller');
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
-  if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)location.hash='#'+VIEWS[i]}},{passive:true});
+  if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
 addEventListener('hashchange',route);
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 renderAll();route();
