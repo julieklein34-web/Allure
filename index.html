@@ -511,7 +511,10 @@ const fmtD=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'num
 const now=new Date();const todayIdx=(now.getDay()+6)%7;
 const wkKey=(()=>{const d=new Date(now);d.setDate(d.getDate()-todayIdx);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()})();
 
-function plan(ob){
+function plan(){const Ps=S.objs.map(plan1);const bad=Ps.find(p=>p.msg);if(bad)return bad;
+  const M=Ps.reduce((a,b)=>b.weeks>a.weeks?b:a),K=Ps.find(p=>p.unit==='kg')||M;const R={...K,series:K.series.slice(),weeks:M.weeks,end:M.end,lo:M.lo,hi:M.hi};
+  while(R.series.length<=R.weeks)R.series.push(R.series[R.series.length-1]);if(S.objs.length>1)R.label=S.objs.map(o=>OBJ.find(x=>x[0]===o)[1]).join(' · ');return R}
+function plan1(ob){
   const {sex,age,h,w,tw,goal,lvl,n}=S;const bmiT=tw/((h/100)**2);
   const bmr=10*w+6.25*h-5*age+(sex==='h'?5:-161);const tdee=bmr*(1.375+.05*(n-2));
   ob=ob||S.objs[0];const has=x=>S.objs.includes(x);const adh=[.85,.93,1,1][S.sleep??2]*(1+.04*Math.min(S.act??1,2));
@@ -988,7 +991,7 @@ scr.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.cli
 scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!=='h')return;const dx=e.changedTouches[0].clientX-g.x;const sec=$('#v-'+curV);
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='76';
+const APPV='77';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
@@ -1018,26 +1021,25 @@ function renderOnb(dir){const el=$('#onb'),st=onbSteps();ONB.i=Math.max(0,Math.m
  if(s.c)body=`<div class="ob-q">${s.q}</div>${s.s?`<p class="ob-s">${s.s}</p>`:''}<div class="ob-c">${s.c.map(([v,l,sub])=>`<button class="ob-o${(s.multi?S.objs.includes(v):String(S[s.k])===String(v))?' on':''}" data-obv="${v}"><span>${l}${sub?`<small>${sub}</small>`:''}</span><i class="${s.multi?'cb2':'rd'}">${s.multi?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</i></button>`).join('')}</div>`;
  else if(s.r){const[mn,mx,stp]=s.r,T=Math.round((mx-mn)/stp);let lb='';for(let j=0;j<=T;j+=10)lb+=`<span style="left:${j*10}px">${num(+(mn+j*stp).toFixed(1))}</span>`;
   body=`<div class="ob-q">${s.q}</div>${s.s?`<p class="ob-s">${s.s}</p>`:''}<div class="ob-num"><b id="obn">${num(S[s.k])}</b><small>${s.u}</small></div><div class="ob-rw"><div class="ob-rul" id="obr"><div class="ob-in"><i></i><div class="ob-tk" style="width:${T*10+1}px">${lb}</div><i></i></div></div></div><p class="ob-h">Fais glisser</p>`}
- else{const O=S.objs,bad=O.map(o=>plan(o)).find(p=>p.msg);if(!O.includes(ONB.sel))ONB.sel=O[0];const sel=ONB.sel,P=plan(sel);
-  if(bad){body=`<div class="ob-q">Ajustons ton objectif</div><p class="ob-s">${esc(bad.msg)}</p>`;cta='Modifier mon objectif';act='fix'}
-  else{const BIG={poids:`${num(S.w)} → ${num(S.tw)} kg`,muscle:P.unit==='%'?'Plus de muscle':`${num(S.w)} → ${num(S.tw)} kg`,course:S.run==='21'?'Semi-marathon':S.run+' km',ferme:'Silhouette raffermie',forme:'En pleine forme'};const big=BIG[sel];
+ else{const O=S.objs,P=plan();
+  if(P.msg){body=`<div class="ob-q">Ajustons ton objectif</div><p class="ob-s">${esc(P.msg)}</p>`;cta='Modifier mon objectif';act='fix'}
+  else{const BIG={poids:'Silhouette affinée',muscle:'Plus de muscle',course:S.run==='21'?'Semi-marathon':S.run+' km',ferme:'Silhouette raffermie',forme:'En pleine forme'};
+   const big=P.unit==='kg'?`${num(S.w)} → ${num(S.tw)} kg`:O.length>1?'Tous tes objectifs':BIG[O[0]];
    const mo=d=>d.toLocaleDateString('fr-FR',{month:'long'});const dlo=new Date(now.getTime()+P.lo*7*864e5),dhi=new Date(now.getTime()+P.hi*7*864e5);
-   const rate=sel==='poids'?` · environ ${num(Math.round((S.w-S.tw)/P.weeks*10)/10)} kg par semaine`:'';
-   const list=O.length>1?`<div class="fgrp ob-list">${O.map(o=>{const q=plan(o);return`<button class="frow${o===sel?' on':''}" data-obsel="${o}"><span>${OBJ.find(x=>x[0]===o)[1]}</span><em>${q.end.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · ${q.weeks} sem.</em></button>`}).join('')}</div><p class="ob-rs" style="margin-top:8px;font-size:13px">Touche un objectif pour voir sa courbe.</p>`:'';
-   body=`<div class="ob-rl">${O.length>1?OBJ.find(x=>x[0]===sel)[1]:'Ton objectif'}</div><div class="ob-big">${big}</div><p class="ob-rs">vers le ${P.end.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} · environ ${P.weeks} semaines${rate}</p>
+   const rate='';const list=O.length>1?`<p class="ob-rs" style="margin-top:4px">${O.map(o=>OBJ.find(x=>x[0]===o)[1]).join(' · ')}</p>`:'';
+   body=`<div class="ob-rl">${O.length>1?'Tes objectifs':'Ton objectif'}</div><div class="ob-big">${big}</div>${list}<p class="ob-rs">vers le ${P.end.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} · environ ${P.weeks} semaines${rate}</p>
    <div class="fig ob-fig" id="obchart"><svg aria-label="Projection"></svg></div>
    <p class="ob-rs" style="margin-top:14px">Fourchette réaliste : entre ${mo(dlo)} et ${mo(dhi)}${dhi.getFullYear()>now.getFullYear()?' '+dhi.getFullYear():''}, selon ta régularité.</p>
-   ${list}<p class="ob-rs" style="margin-top:14px">${S.n} séances par semaine · ${P.kcal} kcal et ${P.prot} g de protéines par jour</p>`;cta='C\'est parti';act='done'}}
+   <p class="ob-rs" style="margin-top:14px">${S.n} séances par semaine · ${P.kcal} kcal et ${P.prot} g de protéines par jour</p>`;cta='C\'est parti';act='done'}}
  el.innerHTML=`<div class="ob-in0"><div class="ob-top">${left}<div class="ob-prog">${Array.from({length:N},(_,j)=>`<i class="${j<=ONB.i?'f':''}"></i>`).join('')}</div></div><div class="ob-body">${body}</div></div><div class="ob-cta"><button class="btn" data-ob="${act}">${cta}</button></div>`;
  const b=el.querySelector('.ob-body');if(dir)b.animate([{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});
  if(s.r){const[mn,mx,stp]=s.r,R=$('#obr');R.scrollLeft=(S[s.k]-mn)/stp*10;let tm=null;
   R.addEventListener('scroll',()=>{let v=mn+Math.round(R.scrollLeft/10)*stp;v=Math.max(mn,Math.min(mx,+v.toFixed(1)));if(v!==S[s.k]){onbSet(s.k,v);$('#obn').textContent=num(v)}
    clearTimeout(tm);tm=setTimeout(()=>{const x=Math.round(R.scrollLeft/10)*10;if(Math.abs(x-R.scrollLeft)>.5)R.scrollTo({left:x,behavior:'smooth'})},140)},{passive:true})}
- if(s.k==='res'&&!el.querySelector('.ob-q'))requestAnimationFrame(()=>drawChart(plan(ONB.sel),'obchart'))}
+ if(s.k==='res'&&!el.querySelector('.ob-q'))requestAnimationFrame(()=>drawChart(plan(),'obchart'))}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ob],[data-obv],[data-obsel]');if(!t)return;e.stopImmediatePropagation();
  if(t.dataset.ob==='open'){$('#sheet').hidden=true;openOnb();return}
  const st=onbSteps(),s=st[ONB.i];
- if(t.dataset.obsel){ONB.sel=t.dataset.obsel;renderOnb();return}
  if(t.dataset.obv!==undefined&&s.multi){onbSet('objs',t.dataset.obv);t.classList.toggle('on',S.objs.includes(t.dataset.obv));return}
  if(t.dataset.obv!==undefined){const v=t.dataset.obv;onbSet(s.k,/^\d+$/.test(v)&&s.k!=='run'?+v:v);t.parentNode.querySelectorAll('.ob-o').forEach(x=>x.classList.toggle('on',x===t));setTimeout(()=>{ONB.i++;renderOnb(1)},230);return}
  const a=t.dataset.ob;
