@@ -221,6 +221,10 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:mani
 .pl-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pl-nav .btn{margin:0}
 .rex{font-size:15px;margin-top:8px;line-height:1.5;max-width:40ch}
+.rexl{list-style:none;margin:14px 0 4px;padding:0;counter-reset:ex;max-width:420px}
+.rexl li{counter-increment:ex;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;font-size:16px}
+.rexl li::before{content:counter(ex);font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.rexl em{font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -342,7 +346,7 @@ const SEQ={gras:['A','I','B','E','A','L'],muscle:['A','B','E','A','B','I'],cours
 function strength(k){
   const rx={gras:'3 × 12 en circuit, 45 s de repos',muscle:'4 × 8–10, 2 min de repos',course:'3 × 10, 90 s de repos'}[S.goal];
   const ex=k==='A'?[pick('squat',0),pick('push',0),pick('pull',0),pick('core',1)]:[pick('hinge',0),pick('lunge',0),pick('ohp',0),pick('pull',1),pick('core',2)];
-  return{k,cardio:false,title:k==='A'?'Cuisses, pecs et dos':'Fessiers, épaules et dos',dur:S.goal==='muscle'?'55 min':'45 min',meta:rx,lines:['Échauffement 8 min : mobilité + 2 séries légères',...ex],why:'Full body en deux séances alternées, dans l\'esprit de StrongLifts / GZCLP : charge en hausse dès que toutes les séries passent.'};
+  return{k,cardio:false,title:'Muscu',dur:S.goal==='muscle'?'55 min':'45 min',meta:rx,lines:['Échauffement 8 min : mobilité + 2 séries légères',...ex],why:'Full body en deux séances alternées, dans l\'esprit de StrongLifts / GZCLP : charge en hausse dès que toutes les séries passent.'};
 }
 function cardio(k,ci){
   const sp=S.sports.length?S.sports[ci%S.sports.length]:'none';const L=S.lvl;
@@ -457,7 +461,7 @@ function renderSport(){const W=week();
   const sd=dOff(selOff),sdi=(sd.getDay()+6)%7,s=W[sdi],key=wkKeyD(sd)+'-'+sdi,sst=stateD(selOff,s);
   const lab=`${DAYS[sdi]} ${sd.getDate()} ${sd.toLocaleDateString('fr-FR',{month:'long'})}${selOff===0?' · aujourd\'hui':''}`;
   const rx=s&&!s.cardio?s.meta.split(',')[0]:'';
-  const detail=`<div class="recap">${s?`<span class="tag ${s.cardio?'c':''}">${esc(lab)}</span><div class="rt">${esc(s.title)}</div><p class="sub">${esc(s.dur)}${s.cardio?' · '+esc(s.meta):' · '+esc(rx)}</p><p class="rex">${s.cardio?esc(s.lines[1]):s.lines.slice(1).map(l=>esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))).join(' · ')}</p>${sst==='before'?'':S.done[key]?`<button class="pbtn ghost" data-done="${key}">${CHECK} Séance faite</button>`:`<button class="pbtn" data-play="${selOff}">Faire la séance</button>`}`:`<span class="tag c">${esc(lab)}</span><div class="rt">Repos</div><p class="sub">Marche 30 min, mobilité 10 min, dors 8 h.</p>`}</div>`;
+  const detail=`<div class="recap">${s?`<span class="tag ${s.cardio?'c':''}">${esc(lab)}</span><div class="rt">${esc(s.title)}</div><p class="sub">${esc(s.dur)}${s.cardio?' · '+esc(s.meta):' · '+(s.lines.length-1)+' exercices'+(/circuit/.test(rx)?' en circuit':'')}</p>${s.cardio?`<p class="rex">${esc(s.lines[1])}</p>`:`<ol class="rexl">${s.lines.slice(1).map(l=>`<li><span>${esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))}</span><em>${esc(rx.replace(/ en circuit/,''))}</em></li>`).join('')}</ol>`}${sst==='before'?'':S.done[key]?`<button class="pbtn ghost" data-done="${key}">${CHECK} Séance faite</button>`:`<button class="pbtn" data-play="${selOff}">Faire la séance</button>`}`:`<span class="tag c">${esc(lab)}</span><div class="rt">Repos</div><p class="sub">Marche 30 min, mobilité 10 min, dors 8 h.</p>`}</div>`;
   const old=$('#tbls');if(jumpToday){sx=null;jumpToday=false}else if(old)sx=old.scrollLeft;
   $('#v-sport').innerHTML=`<div class="wnav"><b id="mlbl">${monthLbl(dOff(-todayIdx))}</b><span class="wr"><button class="chip" id="gotoday" data-act="today" hidden>Aujourd'hui</button><button class="wb" data-act="sheet" aria-label="Réglages sport"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <div class="tbls" id="tbls">${cols}</div>${detail}`;
@@ -596,7 +600,7 @@ document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefa
 const VIEWS=['home','sport','food','progress','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;if(v==='sport'){jumpToday=true;renderSport()}if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}}
-const APPV='22';
+const APPV='23';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
 addEventListener('hashchange',route);
