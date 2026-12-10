@@ -296,7 +296,14 @@ body[data-v=food] .wnav .wb{opacity:1;pointer-events:auto}
 .hist{text-align:center;font-size:13px;font-weight:600;color:var(--mute);margin:8px 0 0}
 .dots3{background:none;border:0;padding:12px 4px 12px 14px;display:flex;gap:4px;align-items:center;cursor:pointer;transition:opacity .3s}
 .dots3 i{width:5px;height:5px;border-radius:50%;background:var(--mute)}
-body[data-v=home] .dots3{opacity:0;pointer-events:none}
+.dots3{position:relative;width:44px;height:40px;justify-content:center;padding:0}
+.dots3 i{transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s}
+.dots3 .pfi{position:absolute;inset:0;margin:auto;width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;opacity:0;transform:scale(.4) rotate(-40deg);transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s}
+body[data-v=home] .dots3 i:nth-child(1){transform:translateX(9px) scale(.3);opacity:0}
+body[data-v=home] .dots3 i:nth-child(2){transform:scale(.3);opacity:0}
+body[data-v=home] .dots3 i:nth-child(3){transform:translateX(-9px) scale(.3);opacity:0}
+body[data-v=home] .dots3 .pfi{opacity:1;transform:none;transition-delay:.08s}
+.sheet-h b{font-size:28px}
 </style>
 </head>
 <body>
@@ -310,14 +317,14 @@ body[data-v=home] .dots3{opacity:0;pointer-events:none}
   <section id="v-me" hidden></section>
 </main></div>
 <div class="player" id="player" hidden></div>
-<div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-h"><b id="sheet-t">Réglages sport</b><button class="btn inline" data-act="sheet">OK</button></div><div id="sheet-body"></div><div id="sheet-food" hidden></div></div></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-h"><b id="sheet-t">Réglages sport</b><button class="btn inline" data-act="sheet">OK</button></div><div id="sheet-body"></div><div id="sheet-food" hidden></div><div id="sheet-me" hidden></div></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 <nav class="tabbar glass" id="tabs">
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg>Accueil</a>
   <a href="#sport"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Sport</a>
   <a href="#food"><svg viewBox="0 0 24 24"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 8h3.5"/></svg>Cuisine</a>
   <a href="#progress"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg>Progrès</a>
-  <a href="#me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg>Profil</a>
+  
 </nav>
 <script>
 {
@@ -535,7 +542,7 @@ function renderSport(){const W=week();
   const rx=s&&!s.cardio?s.meta.split(',')[0]:'';
   const detail=`<div class="recap ${s?(s.cardio?'c':''):'rest'}">${s?`<span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span>`:''}${s?`<div class="rt">${esc(s.title)}</div><p class="sub">${esc(s.dur)}${s.cardio?' · '+esc(s.meta):' · '+(s.lines.length-1)+' exercices'+(/circuit/.test(rx)?' en circuit':'')}</p>${s.cardio?`<p class="rex">${esc(s.lines[1])}</p>`:`<ol class="rexl">${s.lines.slice(1).map(l=>`<li><span>${esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))}</span><em>${esc(rx.replace(/ en circuit/,''))}</em></li>`).join('')}</ol>`}${sst==='before'?'':S.done[key]?`<button class="pbtn ghost" data-done="${key}">${CHECK} Séance faite</button>`:`<button class="obtn" data-play="${selOff}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Commencer</button>`}`:`<div class="rt">Repos</div><p class="sub">Marche 30 min, mobilité 10 min, dors 8 h.</p>`}</div>`;
   const old=$('#tbls');if(jumpToday){sx=null;jumpToday=false}else if(old)sx=old.scrollLeft;
-  $('#plan').innerHTML=`<div class="wnav"><button class="mbtn" data-act="today" aria-label="Revenir à aujourd'hui"><b id="mlbl">${monthLbl(dOff(-todayIdx))}</b><span class="dotd" id="todot" hidden></span></button><span class="wr"><button class="dots3" data-act="sheet" aria-label="Réglages"><i></i><i></i><i></i></button></span></div>
+  $('#plan').innerHTML=`<div class="wnav"><button class="mbtn" data-act="today" aria-label="Revenir à aujourd'hui"><b id="mlbl">${monthLbl(dOff(-todayIdx))}</b><span class="dotd" id="todot" hidden></span></button><span class="wr"><button class="dots3" data-act="hdr" aria-label="Réglages ou profil"><i></i><i></i><i></i><svg class="pfi" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.1-3.4 3.8-5.2 7-5.2s5.9 1.8 7 5.2"/></svg></button></span></div>
   <div class="tbls" id="tbls">${cols}</div>`;$('#v-sport').innerHTML='';renderSess();
   $('#sheet-body').innerHTML=`<h2>Matériel disponible</h2>${card(`<div class="chips">${Object.entries(EQ).map(([k,v])=>`<button class="chip" data-eq="${k}" aria-pressed="${S.eq.includes(k)}">${v}</button>`).join('')}</div><p class="small" style="margin-top:10px">Sans matériel coché, tout passe au poids du corps.</p>`)}
   <h2>Sports d'endurance</h2>${card(`<div class="chips">${Object.entries(SP).map(([k,v])=>`<button class="chip" data-sp="${k}" aria-pressed="${S.sports.includes(k)}">${v}</button>`).join('')}</div>`)}
@@ -629,7 +636,7 @@ function drawChart(P){const box=$('#chart');if(!box)return;const svg=box.querySe
 function renderMe(){const nr=nextRem(),W=week();
   const sel=(k,o)=>`<select data-k="${k}">${o.map(([v,l])=>`<option value="${v}" ${String(S[k])===v?'selected':''}>${l}</option>`).join('')}</select>`;
   const inp=(k,u,st=1)=>`<input data-k="${k}" type="number" inputmode="decimal" step="${st}" value="${S[k]}" aria-label="${u}">`;
-  $('#v-me').innerHTML=`<p class="date">Tes réglages restent sur ton téléphone</p><h1>Profil</h1>
+  $('#sheet-me').innerHTML=`<p class="small" style="margin:0 4px">Tes réglages restent sur ton téléphone.</p>
   <h2>Objectif</h2>${card(`<div class="rows" style="margin:0">
    <label class="row"><span>Objectif</span>${sel('goal',[['gras','Perdre du gras'],['muscle','Prendre du muscle'],['course','Courir']])}</label>
    <label class="row" id="r-tw" ${S.goal==='course'?'hidden':''}><span>Poids cible (kg)</span>${inp('tw','Poids cible',.5)}</label>
@@ -672,7 +679,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(ds.shop){S.shop[ds.shop]=!S.shop[ds.shop]}else if(ds.f)filt=ds.f;else if(ds.seg)seg=seg===ds.seg?null:ds.seg;
   else if(ds.off!==undefined&&curV==='food'){const o=+ds.off;foodScrollTo(o);return}
   else if(ds.off!==undefined){selOff=+ds.off;if(document.body.dataset.v==='home')setTimeout(()=>go('sport'))}
-  else if(ds.act==='sheet'){const sh=$('#sheet'),f=curV==='food';if(sh.hidden){$('#sheet-t').textContent=f?'Cuisine':'Réglages sport';$('#sheet-body').hidden=f;$('#sheet-food').hidden=!f;sh.scrollTop=0}sh.hidden=!sh.hidden;return}
+  else if(ds.act==='hdr'){openSheet(curV==='home'?'me':curV==='food'?'food':'sport');return}
+  else if(ds.act==='sheet'){$('#sheet').hidden=true;return}
   else if(ds.act==='today'){selOff=0;jumpToday=true;if(curV==='food')setTimeout(()=>{spyLock=Date.now();foodToToday()})}
   else if(ds.day){selDay=+ds.day;selOff=selDay-todayIdx;if(t.closest('#v-home'))jumpToday=true;if(t.closest('#v-home')){renderSport();location.hash='#sport';return}}
   else if(ds.done){S.done[ds.done]=!S.done[ds.done]}
@@ -681,8 +689,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   renderAll();op.forEach(k=>{const m=k.match(/^(v-\w+?)(\d+)$/);if(m){const d=$('#'+m[1]).querySelectorAll('details')[+m[2]];if(d)d.open=true}});SC.scrollTop=y;SH.scrollTop=shy});
 document.addEventListener('dragover',e=>{if(e.target.closest('.drop'))e.preventDefault()});
 document.addEventListener('drop',e=>{if(e.target.closest('.drop')){e.preventDefault();loadFile(e.dataTransfer.files[0])}});
-const VIEWS=['home','sport','food','progress','me'];
+const VIEWS=['home','sport','food','progress'];
 let curV=null;
+function openSheet(k){const sh=$('#sheet');$('#sheet-t').textContent=k==='me'?'Profil':k==='food'?'Cuisine':'Réglages sport';$('#sheet-body').hidden=k!=='sport';$('#sheet-food').hidden=k!=='food';$('#sheet-me').hidden=k!=='me';sh.scrollTop=0;sh.hidden=false;sh.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'})}
+
 function markSel(o){document.querySelectorAll('#tbls .tc.sel').forEach(c=>c.classList.remove('sel'));const c=$(`#tbls .tc[data-off="${o}"]`);if(c)c.classList.add('sel')}
 function foodToToday(){const F=$('#v-food'),sec=$('.fday[data-o="0"]');if(F&&sec){F.scrollTop+=sec.getBoundingClientRect().top-F.getBoundingClientRect().top-6;selOff=0;markSel(0)}}
 function planBottom(){return $('#v-food').getBoundingClientRect().top}
@@ -693,7 +703,7 @@ function foodSpy(){if(curV!=='food'||Date.now()-spyLock<700)return;const pb=plan
   if(o!==selOff){selOff=o;markSel(o);const tb=$('#tbls');const c=$(`#tbls .tc[data-off="${o}"]`);if(tb&&c){const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left||cr.right>tr.right){const dt=dOff(o);scrollToOff(o-((dt.getDay()+6)%7),true)}}}}
 
 document.addEventListener('click',e=>{if(document.body.dataset.v==='home'&&e.target.closest('#sess')&&!e.target.closest('button'))go('sport')});
-function go(v){if(v===curV&&['home','sport','food'].includes(v)){selOff=0;jumpToday=true;renderAll();if(v==='food'){spyLock=Date.now();foodToToday()}return}try{history.replaceState(null,'','#'+v)}catch(e){}route()}
+function go(v){if(v==='me'){openSheet('me');return}if(v===curV&&['home','sport','food'].includes(v)){selOff=0;jumpToday=true;renderAll();if(v==='food'){spyLock=Date.now();foodToToday()}return}try{history.replaceState(null,'','#'+v)}catch(e){}route()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute('href').slice(1))}});
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';const prev=curV;curV=v;document.body.dataset.v=v;
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let morph=null;
@@ -737,7 +747,7 @@ $('#v-food').addEventListener('scroll',foodSpy,{passive:true});
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='47';
+const APPV='48';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
