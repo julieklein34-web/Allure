@@ -263,8 +263,12 @@ body[data-v=food] .plan{margin-bottom:4px}
 .ckt{font-size:24px;font-weight:700;margin:14px 4px 4px}
 .chip.ico{display:grid;place-items:center;width:40px;padding:0}
 .chip.ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.mghost{position:fixed;z-index:6;pointer-events:none}
+.mghost{position:fixed !important;z-index:6;pointer-events:none;margin:0 !important;box-sizing:border-box;overflow:hidden}
 .notrans .tbls .blk,.notrans .tbls .si,.notrans .tbls .bi,.notrans .wnav .wb{transition:none !important}
+.recap{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:26px;padding:18px 18px 16px 20px}
+.recap.c{background:color-mix(in srgb,var(--acc2) 14%,transparent)}
+.recap.rest{background:var(--fill)}
+.recap .rt{font-size:22px}
 </style>
 </head>
 <body>
@@ -501,7 +505,7 @@ function renderSport(){const W=week();
   const sd=dOff(selOff),sdi=(sd.getDay()+6)%7,s=W[sdi],key=wkKeyD(sd)+'-'+sdi,sst=stateD(selOff,s);
   const lab=`${DAYS[sdi]} ${sd.getDate()} ${sd.toLocaleDateString('fr-FR',{month:'long'})}${selOff===0?' · aujourd\'hui':''}`;
   const rx=s&&!s.cardio?s.meta.split(',')[0]:'';
-  const detail=`<div class="recap">${s?`<div class="rt">${esc(s.title)}</div><p class="sub">${esc(s.dur)}${s.cardio?' · '+esc(s.meta):' · '+(s.lines.length-1)+' exercices'+(/circuit/.test(rx)?' en circuit':'')}</p>${s.cardio?`<p class="rex">${esc(s.lines[1])}</p>`:`<ol class="rexl">${s.lines.slice(1).map(l=>`<li><span>${esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))}</span><em>${esc(rx.replace(/ en circuit/,''))}</em></li>`).join('')}</ol>`}${sst==='before'?'':S.done[key]?`<button class="pbtn ghost" data-done="${key}">${CHECK} Séance faite</button>`:`<button class="obtn" data-play="${selOff}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Commencer</button>`}`:`<div class="rt">Repos</div><p class="sub">Marche 30 min, mobilité 10 min, dors 8 h.</p>`}</div>`;
+  const detail=`<div class="recap ${s?(s.cardio?'c':''):'rest'}">${s?`<span class="tag ${s.cardio?'c':''}">${esc(s.cardio?'Cardio':'Musculation')} · ${esc(s.dur)}</span>`:''}${s?`<div class="rt">${esc(s.title)}</div><p class="sub">${esc(s.dur)}${s.cardio?' · '+esc(s.meta):' · '+(s.lines.length-1)+' exercices'+(/circuit/.test(rx)?' en circuit':'')}</p>${s.cardio?`<p class="rex">${esc(s.lines[1])}</p>`:`<ol class="rexl">${s.lines.slice(1).map(l=>`<li><span>${esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))}</span><em>${esc(rx.replace(/ en circuit/,''))}</em></li>`).join('')}</ol>`}${sst==='before'?'':S.done[key]?`<button class="pbtn ghost" data-done="${key}">${CHECK} Séance faite</button>`:`<button class="obtn" data-play="${selOff}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Commencer</button>`}`:`<div class="rt">Repos</div><p class="sub">Marche 30 min, mobilité 10 min, dors 8 h.</p>`}</div>`;
   const old=$('#tbls');if(jumpToday){sx=null;jumpToday=false}else if(old)sx=old.scrollLeft;
   $('#plan').innerHTML=`<div class="wnav"><button class="mbtn" data-act="today" aria-label="Revenir à aujourd'hui"><b id="mlbl">${monthLbl(dOff(-todayIdx))}</b><span class="dotd" id="todot" hidden></span></button><span class="wr"><button class="wb" data-act="sheet" aria-label="Réglages sport"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <div class="tbls" id="tbls">${cols}</div>`;$('#v-sport').innerHTML=detail;
@@ -645,21 +649,22 @@ function go(v){if(v===curV&&['home','sport','food'].includes(v)){selOff=0;jumpTo
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute('href').slice(1))}});
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';const prev=curV;curV=v;document.body.dataset.v=v;
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let morph=null;
-  if(!RM&&prev==='home'&&v==='sport'){const el=$('#v-home .sess-home');if(el){const r=el.getBoundingClientRect(),bg=getComputedStyle(el).backgroundColor;if(selOff!==0){selOff=0;renderSport()}morph={dir:'in',r,bg}}}
-  if(!RM&&prev==='sport'&&v==='home'&&selOff===0){const el=$('#v-sport .recap'),h=$('#v-home .sess-home');if(el&&h){morph={dir:'out',r:el.getBoundingClientRect(),bg:getComputedStyle(h).backgroundColor}}}
+  if(!RM&&prev==='home'&&v==='sport'){const el=$('#v-home .sess-home');if(el){const r=el.getBoundingClientRect();if(selOff!==0){selOff=0;renderSport()}morph={dir:'in',r,el}}}
+  if(!RM&&prev==='sport'&&v==='home'&&selOff===0){const el=$('#v-sport .recap'),h=$('#v-home .sess-home');if(el&&h){morph={dir:'out',r:el.getBoundingClientRect(),el}}}
   VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#scroller').scrollTop=0;
   if(['home','sport','food'].includes(v)&&jumpToday)renderSport();
   if(v==='progress'){const P=plan();if(!P.msg)drawChart(P)}
-  if(morph){const tgt=morph.dir==='in'?$('#v-sport .recap'):$('#v-home .sess-home');const B=document.body;
+  if(morph){const tgt=morph.dir==='in'?$('#v-sport .recap'):$('#v-home .sess-home');const src=morph.el;const B=document.body;
     B.classList.add('notrans');void B.offsetHeight;const d=tgt.getBoundingClientRect(),a=morph.r;
     B.dataset.v=prev;void B.offsetHeight;B.classList.remove('notrans');void B.offsetHeight;B.dataset.v=v;
-    const g=document.createElement('div');g.className='mghost';document.body.appendChild(g);
-    const box=(r,rad,bg)=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:rad,backgroundColor:bg});
-    const k=morph.dir==='in'?[box(a,'26px',morph.bg),box({left:d.left-8,top:d.top-8,width:d.width+16,height:d.height+16},'18px','rgba(0,0,0,0)')]:[box({left:a.left-8,top:a.top-8,width:a.width+16,height:a.height+16},'18px','rgba(0,0,0,0)'),box(d,'26px',morph.bg)];
-    g.animate(k,{duration:460,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});setTimeout(()=>g.remove(),480);
-    tgt.animate([{opacity:0,transform:morph.dir==='in'?'translateY(-6px)':'scale(.98)'},{opacity:0,offset:.45},{opacity:1,transform:'none'}],{duration:520,easing:'ease-out'});
-    if(morph.dir==='out')$('#v-home').animate([{opacity:.4},{opacity:1}],{duration:400});return}
+    const g=src.cloneNode(true);g.removeAttribute('id');g.classList.add('mghost');if(g.tagName==='DETAILS')g.open=false;document.body.appendChild(g);
+    const box=r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+    const D=440;g.animate([box(a),box(d)],{duration:D,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'});
+    [...g.children].forEach(c=>c.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:D,fill:'forwards'}));
+    tgt.style.visibility='hidden';
+    setTimeout(()=>{tgt.style.visibility='';[...tgt.children].forEach(c=>c.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'}));g.remove()},D);
+    if(morph.dir==='out')[...$('#v-home').children].filter(c=>c!==tgt).forEach(c=>c.animate([{opacity:0},{opacity:1}],{duration:400}));return}
   if(prev&&prev!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const dir=VIEWS.indexOf(v)>VIEWS.indexOf(prev)?1:-1;
     const pair=['home','sport','food'].includes(prev)&&['home','sport','food'].includes(v);
     $('#v-'+v).animate(pair?[{opacity:0},{opacity:1}]:[{transform:`translateX(${dir*56}px)`,opacity:0},{transform:'none',opacity:1}],{duration:pair?260:300,easing:'cubic-bezier(.2,.8,.2,1)'});
@@ -668,7 +673,7 @@ let sw=null;const scr=$('#scroller');
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='37';
+const APPV='39';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
