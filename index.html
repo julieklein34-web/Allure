@@ -110,7 +110,7 @@ details .rows{margin-top:6px}
 .photos figure{margin:0}
 .photos figcaption{font-size:13px;font-weight:600;color:var(--mute);margin-top:6px;text-align:center}
 .drop{display:flex;justify-content:center;align-items:center;gap:8px;border:1.5px dashed var(--sep);border-radius:16px;padding:16px;cursor:pointer;font-weight:600;color:var(--acc)}
-nav.tabbar{background:light-dark(rgba(250,250,252,.78),rgba(28,28,30,.78));position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(calc(100% - 24px),480px);z-index:10;display:flex;padding:6px;border-radius:34px;margin:0}
+nav.tabbar{background:light-dark(rgba(250,250,252,.78),rgba(28,28,30,.78));position:fixed;left:50%;transform:translateX(-50%);bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 12px));width:min(calc(100% - 24px),480px);z-index:10;display:flex;padding:6px;border-radius:34px;margin:0}
 nav.tabbar a{flex:1;display:grid;justify-items:center;gap:1px;padding:7px 0 6px;border-radius:28px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600;min-height:52px;align-content:center}
 nav.tabbar a[aria-current=page]{color:var(--acc);background:var(--fill)}
 nav.tabbar svg,.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -727,7 +727,7 @@ $('#v-food').addEventListener('scroll',foodSpy,{passive:true});
 scr.addEventListener('touchstart',e=>{sw=e.target.closest('#tbls,input,select,textarea')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 scr.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}},{passive:true});
-const APPV='43';
+const APPV='44';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 addEventListener('hashchange',route);
