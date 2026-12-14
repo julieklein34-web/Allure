@@ -456,6 +456,14 @@ body:not([data-v=home]):not([data-v=sport]) #steps{display:none}
 .si2 svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .lnk{display:block;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:10px 0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .altf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.altf .ssel{max-width:none}
+
+.mfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.mfoot .small{margin:0}
+.mmod{border:0;background:none;color:var(--acc);font:inherit;font-size:14.5px;font-weight:500;padding:8px 0 8px 12px;cursor:pointer}
+.asht{position:fixed;inset:0;z-index:70}.as-bg{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.as-p{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-width:520px;margin:0 auto}
+.as-g{background:light-dark(rgba(255,255,255,.92),rgba(44,44,48,.92));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:16px;overflow:hidden;margin-top:8px}
+.as-g button{display:block;width:100%;border:0;background:none;color:var(--acc);font:inherit;font-size:18px;padding:16px;cursor:pointer}
+.as-g button+button{border-top:.5px solid var(--sep)}.as-c{font-weight:600}
 </style>
 </head>
 <body>
@@ -472,6 +480,7 @@ body:not([data-v=home]):not([data-v=sport]) #steps{display:none}
 <div class="onb" id="onb" hidden></div>
 <div class="rec" id="rec" hidden></div>
 <div class="rec" id="pick" hidden></div>
+<div class="asht" id="asht" hidden></div>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-h"><button id="sheet-back" class="fbk" data-fback="1" aria-label="Retour" hidden></button><b id="sheet-t">Réglages sport</b><button class="btn inline" data-act="sheet">OK</button></div><div id="sheet-body"></div><div id="sheet-food" hidden></div><div id="sheet-me" hidden></div></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 <nav class="tabbar" id="tabs">
@@ -694,8 +703,8 @@ function mealRow(fo,k,l,day,sh,isNext){const swp=(S.swap||{})[dKey(fo)+'|'+k],r=
   if(!r)return'';const p=portion(r,sh);const cv=recV(r,Math.floor((fo+todayIdx)/7)+r.i),kc=cv?cv.kcal:r.kcal,pr=cv?cv.prot:r.prot;
   const info=tag==='cook'?` · cuisine pour ${day.n} repas`:tag==='rest'?' · restes':tag==='swap'?' · changé':'';
   const sub=sk?`Mangé ailleurs${sk.note?' · '+esc(sk.note):''}`:`${l}${info} · ${Math.round(kc*p)} kcal`;
-  return`<details class="mrow${isNext&&!sk?' next':''}${past?' past':''}${sk?' skipped':''}"${sk?'':` data-rid="${r.i}" data-rv="${cv?r.v.indexOf(cv):-1}"`}><summary><time>${hm(t)}</time><span><b>${esc(sk?(sk.note||l):cv?cv.n:r.n)}</b><small>${sub}</small></span></summary><div class="mbody">${sk?`<p class="small">Prévu : ${esc(r.n)}</p>`:`${recPrev(r,cv)}<p class="small" style="margin-top:8px">Ta portion : × ${num(p)} · ${Math.round(pr*p)} g de protéines</p>`}
-  <div class="skipbox">${sk?`<input class="note" data-skipnote="${key}" placeholder="Qu'as-tu mangé ? (facultatif)" value="${esc(sk.note||'')}"><button class="chip" data-skip="${key}">Remettre ce repas</button>`:`<button class="chip" data-pick="${key}">Changer de repas</button><button class="chip" data-skip="${key}">Je mange ailleurs</button>`}</div></div></details>`}
+  return`<details class="mrow${isNext&&!sk?' next':''}${past?' past':''}${sk?' skipped':''}"${sk?'':` data-rid="${r.i}" data-rv="${cv?r.v.indexOf(cv):-1}"`}><summary><time>${hm(t)}</time><span><b>${esc(sk?(sk.note||l):cv?cv.n:r.n)}</b><small>${sub}</small></span></summary><div class="mbody">${sk?`<p class="small">Prévu : ${esc(r.n)}</p>`:`${recPrev(r,cv)}<div class="mfoot"><p class="small">Ta portion : × ${num(p)} · ${Math.round(pr*p)} g de protéines</p><button class="mmod" data-mact="${key}">Modifier</button></div>`}
+  ${sk?`<div class="skipbox"><input class="note" data-skipnote="${key}" placeholder="Qu'as-tu mangé ? (facultatif)" value="${esc(sk.note||'')}"><div class="mfoot"><span></span><button class="mmod" data-mact="${key}">Modifier</button></div></div>`:''}</div></details>`}
 const LOOK={poulet:['#e6bf86','chunk'],dinde:['#edd3ae','slab'],boeuf:['#7a3b26','dot'],saumon:['#ef8558','slab'],thon:['#c2564b','chunk'],cabillaud:['#f6f0e6','slab'],crevettes:['#f49a7a','round'],oeufs:['#fff7de','egg'],tofu:['#f1e2bf','chunk'],tempeh:['#b98a4e','chunk'],lentilles:['#e07b39','dot'],poischiches:['#e5c07b','dot'],haricotsrouges:['#8a2c2c','dot'],skyr:['#fbfaf6','base'],feta:['#fbf8ef','chunk'],mozzarella:['#fffdf2','round'],parmesan:['#f1df9c','strip'],riz:['#fbfaf2','dot'],pates:['#e6c475','strip'],quinoa:['#e6d3a2','dot'],patatedouce:['#ec8a3a','chunk'],pdt:['#f0d593','chunk'],avoine:['#e2cd9a','dot'],pain:['#c58b4e','slab'],semoule:['#efd794','dot'],tortillas:['#ead097','slab'],brocoli:['#3f8f3a','floret'],epinards:['#2f6b2b','leaf'],courgette:['#86b350','round'],poivron:['#d9342b','strip'],tomate:['#e0412f','round'],carotte:['#f08c24','strip'],champignons:['#c4a274','round'],oignon:['#b77fa8','strip'],avocat:['#9cc25a','leaf'],haricotsverts:['#4f9a3c','strip'],choufleur:['#f2ecd9','floret'],salade:['#8cc66a','leaf'],concombre:['#bfdc8f','round'],aubergine:['#5b3a5e','round'],banane:['#f6e08a','round'],fruitsrouges:['#b3243c','dot'],pomme:['#d8e27a','chunk'],mangue:['#f7b733','chunk'],citron:['#f5e04a','leaf'],cacahuete:['#b97a3c','drizzle'],amandes:['#c99a6b','leaf'],coco:['#f7f3ea','drizzle'],curry:['#e2a72e','base'],soja:['#4a2a1a','drizzle'],pesto:['#5f8a2a','drizzle'],miel:['#e9a92a','drizzle'],chocolat:['#3b2418','dot']};
 function plate(r){return '';
   let s=r.i*9301+49297;const rnd=()=>(s=s*16807%2147483647)/2147483647;
@@ -1096,7 +1105,7 @@ scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!==
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){if(curV==='home'||curV==='sport'){const n=Math.max(RANGE[0],Math.min(RANGE[1],selOff+(dx<0?1:-1)));if(n!==selOff){selOff=n;renderAll();showSel();const a=[$('#sess'),$('#steps'),$('#v-'+curV)];a.forEach(x=>x&&x.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'}))}}else{const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}}},{passive:true});
 function showSel(){const tb=$('#tbls'),c=$(`#tbls .tc[data-off="${selOff}"]`);if(!tb||!c)return;const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left+8||cr.right>tr.right-8)tb.scrollTo({left:tb.scrollLeft+cr.left-tr.left-(tr.width-cr.width)/2,behavior:'smooth'})}
-const APPV='82';
+const APPV='83';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
@@ -1218,6 +1227,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-stepk],[da
   if(ds.alt){altOpen=altOpen===ds.alt?null:ds.alt;renderSess();return}
   if(ds.altok){S.alt=S.alt||{};S.alt[ds.altok]={a:$('#alt-a').value,min:+$('#alt-m').value};S.done[ds.altok]=true;altOpen=null;renderAll();return}
   if(ds.altdel){delete S.alt[ds.altdel];delete S.done[ds.altdel];renderAll()}},true);
+
+function openAct(key){const sk=(S.skip||{})[key],sw=(S.swap||{})[key];const el=$('#asht');
+  const it=[...(sk?[]:[['pick','Changer de repas']]),[sk?'unskip':'skip',sk?'Remettre ce repas':'Je mange ailleurs'],...(sw&&!sk?[['reset','Revenir au repas prévu']]:[])];
+  el.innerHTML=`<div class="as-bg" data-as="close"></div><div class="as-p"><div class="as-g">${it.map(([a,l])=>`<button data-as="${a}" data-k="${key}">${l}</button>`).join('')}</div><div class="as-g"><button data-as="close" class="as-c">Annuler</button></div></div>`;
+  el.hidden=false;el.querySelector('.as-p').animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)'});el.querySelector('.as-bg').animate([{opacity:0},{opacity:1}],{duration:250})}
+function closeAct(){const el=$('#asht');const p=el.querySelector('.as-p');if(!p){el.hidden=true;return}el.querySelector('.as-bg').animate([{opacity:1},{opacity:0}],{duration:220});p.animate([{transform:'none'},{transform:'translateY(110%)'}],{duration:260,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{el.hidden=true;el.innerHTML=''}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mact],[data-as]');if(!t)return;e.stopImmediatePropagation();const ds=t.dataset;
+  if(ds.mact){openAct(ds.mact);return}const a=ds.as,k=ds.k;closeAct();if(a==='close')return;
+  if(a==='pick'){setTimeout(()=>openPick(k),200);return}
+  S.skip=S.skip||{};if(a==='skip')S.skip[k]={note:''};else if(a==='unskip')delete S.skip[k];else if(a==='reset'&&S.swap)delete S.swap[k];renderAll()},true);
 addEventListener('hashchange',route);
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 renderAll();route();
