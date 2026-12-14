@@ -1140,7 +1140,7 @@ scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!==
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){if(curV==='home'||curV==='sport'){const n=Math.max(RANGE[0],Math.min(RANGE[1],selOff+(dx<0?1:-1)));if(n!==selOff){selOff=n;renderAll();showSel();const a=[$('#sess'),$('#steps'),$('#v-'+curV)];a.forEach(x=>x&&x.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'}))}}else{const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}}},{passive:true});
 function showSel(){const tb=$('#tbls'),c=$(`#tbls .tc[data-off="${selOff}"]`);if(!tb||!c)return;const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left+8||cr.right>tr.right-8)tb.scrollTo({left:tb.scrollLeft+cr.left-tr.left-(tr.width-cr.width)/2,behavior:'smooth'})}
-const APPV='88';
+const APPV='89';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
@@ -1238,20 +1238,21 @@ document.addEventListener('scroll',e=>{const c=e.target;if(!c.classList||!c.clas
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('rrow')&&d.open)document.querySelectorAll('.rrow[open]').forEach(x=>{if(x!==d)x.open=false})},true);
 
 let PK=null;
-function openPick(key){const[dk,k]=key.split('|');PK={key,m:k==='pd'?'pd':'r',q:'',F:[],sort:'n'};const el=$('#pick');el.hidden=false;renderPick();el.scrollTop=0;el.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'})}
+function openPick(key,mode){const[dk,k]=key.split('|');PK={key,mode:mode||'',m:k==='pd'?'pd':'r',q:'',F:[],sort:'n'};const el=$('#pick');el.hidden=false;renderPick();el.scrollTop=0;el.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'})}
 function closePick(){const el=$('#pick');PK=null;el.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{el.hidden=true;el.innerHTML=''}}
 function renderPick(){const[dk,k]=PK.key.split('|'),[y,m,d]=dk.split('-').map(Number),dt=new Date(y,m-1,d);const SLN={pd:'petit-déj',lunch:'déjeuner',din:'dîner'}[k];
   const q=PK.q.trim().toLowerCase();const L=recSort(allR().filter(r=>dietOK(r)&&r.m===PK.m&&recOK(r,PK.F)&&(!q||(r.n+' '+(r.v||[]).map(x=>x.n).join(' ')).toLowerCase().includes(q))),PK.sort);
   const cur=(S.swap||{})[PK.key];
-  $('#pick').innerHTML=`<div class="pk-h"><button class="fbk ob-x" data-pk="close" aria-label="Fermer"></button><div><b>Changer le ${SLN}</b><small>${DAYS[(dt.getDay()+6)%7]} ${dt.getDate()} ${dt.toLocaleDateString('fr-FR',{month:'long'})}</small></div></div>
-  <div class="pk-b"><input class="note" id="pk-q" placeholder="Chercher une recette" value="${esc(PK.q)}"><div style="margin:10px 0 8px">${filtUI(PK.F,PK.sort,'p')}</div><button class="frow pk-r" data-pknew="1"><span>Créer une nouvelle recette</span><i class="fch"></i></button>
+  $('#pick').innerHTML=`<div class="pk-h"><button class="fbk ob-x" data-pk="close" aria-label="Fermer"></button><div><b>${PK.mode==='ate'?'Qu\'as-tu mangé ?':'Changer le '+SLN}</b><small>${DAYS[(dt.getDay()+6)%7]} ${dt.getDate()} ${dt.toLocaleDateString('fr-FR',{month:'long'})}</small></div></div>
+  <div class="pk-b"><input class="note" id="pk-q" placeholder="${PK.mode==='ate'?'Tape ce que tu as mangé':'Chercher une recette'}" value="${esc(PK.q)}">${PK.mode==='ate'?'<div style="height:10px"></div>':`<div style="margin:10px 0 8px">${filtUI(PK.F,PK.sort,'p')}</div>`}${PK.mode==='ate'||q?`<button class="frow pk-r pk-ate" data-pkate="1"><span>${q?`« ${esc(PK.q.trim())} » n'est pas dans la liste ?`:'Pas dans la liste ?'}<small style="display:block;color:var(--mute);font-size:13px">Décris simplement ton assiette</small></span><i class="fch"></i></button>`:''}
   ${cur?`<button class="frow pk-r" data-pkr="reset"><span>Revenir au repas prévu</span></button>`:''}
   <div class="fgrp">${L.map(r=>`<button class="frow" data-pkr="${r.i}"><span>${esc(r.n)}<small style="display:block;color:var(--mute);font-size:13px">${r.v&&r.v.length>1?r.v.length+' variantes · ':''}${r.t} min · ${r.kcal} kcal</small></span>${String(cur)===String(r.i)?'<svg class="fck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</button>`).join('')||'<p class="small" style="padding:14px">Aucune recette.</p>'}</div></div>`}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pick],[data-pk],[data-pf],[data-pkr],[data-pknew]');if(!t)return;e.stopImmediatePropagation();const ds=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pick],[data-pk],[data-pf],[data-pkr],[data-pknew],[data-pkate]');if(!t)return;e.stopImmediatePropagation();const ds=t.dataset;
   if(ds.pick){openPick(ds.pick);return}if(ds.pk==='close'){closePick();return}
   if(ds.pf!==undefined){PK.F=PK.F.includes(ds.pf)?PK.F.filter(x=>x!==ds.pf):[...PK.F,ds.pf];renderPick();return}
+  if(ds.pkate){const k=PK.key,n=PK.q.trim();PK=null;openAte(k,n);return}
   if(ds.pknew){S.nrAssign=PK.key;S.nrDraft=S.nrDraft||{ing:[]};S.nrDraft.type=PK.m;closePick();setTimeout(()=>{openSheet('food');foodPage='propose';renderFood()},250);return}
-  if(ds.pkr){S.swap=S.swap||{};if(ds.pkr==='reset')delete S.swap[PK.key];else S.swap[PK.key]=+ds.pkr;closePick();renderAll()}},true);
+  if(ds.pkr){if(S.skip&&PK.mode==='ate')delete S.skip[PK.key];S.swap=S.swap||{};if(ds.pkr==='reset')delete S.swap[PK.key];else S.swap[PK.key]=+ds.pkr;closePick();renderAll()}},true);
 document.addEventListener('input',e=>{if(e.target.id==='pk-q'&&PK){PK.q=e.target.value;const p=e.target.selectionStart;renderPick();const i=$('#pk-q');i.focus();i.setSelectionRange(p,p)}});
 
 let altOpen=null;
@@ -1266,14 +1267,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-stepk],[da
   if(ds.altdel){delete S.alt[ds.altdel];delete S.done[ds.altdel];renderAll()}},true);
 
 function openAct(key){const sk=(S.skip||{})[key],sw=(S.swap||{})[key];const el=$('#asht');
-  const it=[...(sk?[['edit','Modifier ce que j\'ai mangé']]:[['pick','Changer de repas']]),[sk?'unskip':'skip',sk?'Remettre ce repas':'Je mange ailleurs'],...(sw&&!sk?[['reset','Revenir au repas prévu']]:[])];
+  const it=[...(sk?[['edit','Modifier ce que j\'ai mangé']]:[['pick','Changer de repas']]),[sk?'unskip':'skip',sk?'Remettre ce repas':'J\'ai mangé autre chose'],...(sw&&!sk?[['reset','Revenir au repas prévu']]:[])];
   el.innerHTML=`<div class="as-bg" data-as="close"></div><div class="as-p"><div class="as-g">${it.map(([a,l])=>`<button data-as="${a}" data-k="${key}">${l}</button>`).join('')}</div><div class="as-g"><button data-as="close" class="as-c">Annuler</button></div></div>`;
   el.hidden=false;el.querySelector('.as-p').animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)'});el.querySelector('.as-bg').animate([{opacity:0},{opacity:1}],{duration:250})}
 function closeAct(){const el=$('#asht');const p=el.querySelector('.as-p');if(!p){el.hidden=true;return}el.querySelector('.as-bg').animate([{opacity:1},{opacity:0}],{duration:220});p.animate([{transform:'none'},{transform:'translateY(110%)'}],{duration:260,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{el.hidden=true;el.innerHTML=''}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-mact],[data-as]');if(!t)return;e.stopImmediatePropagation();const ds=t.dataset;
   if(ds.mact){openAct(ds.mact);return}const a=ds.as,k=ds.k;closeAct();if(a==='close')return;
   if(a==='pick'){setTimeout(()=>openPick(k),200);return}
-  if(a==='skip'||a==='edit'){setTimeout(()=>openAte(k),200);return}
+  if(a==='skip'){setTimeout(()=>openPick(k,'ate'),200);return}
+  if(a==='edit'){setTimeout(()=>openAte(k),200);return}
   S.skip=S.skip||{};if(a==='skip')S.skip[k]={note:''};else if(a==='unskip')delete S.skip[k];else if(a==='reset'&&S.swap)delete S.swap[k];renderAll()},true);
 
 function openSAct(key){const el=$('#asht'),al=(S.alt||{})[key];const it=[['other','Faire une autre activité'],['extra','Ajouter une séance'],...(al?[['back','Revenir à la séance prévue']]:[])];
@@ -1338,7 +1340,7 @@ function plateSVG(m,score,size,big){const pc=normMix(m),R=80,k=7,g=3.5;let a=-Ma
   if(big)o+=`<text x="90" y="98" text-anchor="middle" fill="var(--ink)" font-size="34" font-weight="700">${score}</text><text x="90" y="116" text-anchor="middle" fill="var(--mute)" font-size="10.5">sur 10</text>`;
   return`<svg class="pl" viewBox="0 0 180 180" width="${size}" height="${size}">${o}</svg>`}
 let ATE=null;
-function openAte(key){const sk=(S.skip||{})[key]||{};ATE={key,name:sk.note||'',mix:sk.mix?{...sk.mix}:{p:25,v:25,f:30,g:20},por:sk.por||'n',res:false};const el=$('#pick');el.hidden=false;renderAte();el.scrollTop=0;el.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'})}
+function openAte(key,nm){const sk=(S.skip||{})[key]||{};ATE={key,name:nm||sk.note||'',mix:sk.mix?{...sk.mix}:{p:25,v:25,f:30,g:20},por:sk.por||'n',res:false};const el=$('#pick'),was=!el.hidden;el.hidden=false;renderAte();el.scrollTop=0;if(!was)el.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'})}
 function closeAte(){ATE=null;const el=$('#pick');el.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{el.hidden=true;el.innerHTML=''}}
 function renderAte(){const pc=normMix(ATE.mix),sc=ateScore(pc,ATE.por),[iss,tip]=ateIssue(pc);
   if(ATE.res){$('#pick').innerHTML=`<div class="pk-h"><button class="fbk ob-x" data-ate="close" aria-label="Fermer"></button><div><b>Ton repas</b><small>${esc(ATE.name||'Repas dehors')} · portion ${{s:'petite',n:'normale',l:'grosse'}[ATE.por]}</small></div></div>
