@@ -474,6 +474,7 @@ body:not([data-v=home]):not([data-v=sport]) #steps{display:none}
 .stk-goal{color:var(--mute);font-size:14px;margin:12px 2px 0}
 .wbtn{margin:14px 0 4px}.wadd{display:flex;gap:8px;align-items:center;margin:14px 0 4px}.wadd .note{width:110px;margin:0}.wadd span{color:var(--mute)}
 .fil{margin:6px 0 8px}.sortl{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin:0 0 10px}.sortl .ssel{max-width:none}
+.stp.xs{margin-bottom:10px}.xsb{flex:1;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:0;cursor:pointer}.xsb b{display:block;font-size:15.5px}.xsb small{color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
@@ -1129,7 +1130,7 @@ scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!==
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){if(curV==='home'||curV==='sport'){const n=Math.max(RANGE[0],Math.min(RANGE[1],selOff+(dx<0?1:-1)));if(n!==selOff){selOff=n;renderAll();showSel();const a=[$('#sess'),$('#steps'),$('#v-'+curV)];a.forEach(x=>x&&x.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'}))}}else{const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}}},{passive:true});
 function showSel(){const tb=$('#tbls'),c=$(`#tbls .tc[data-off="${selOff}"]`);if(!tb||!c)return;const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left+8||cr.right>tr.right-8)tb.scrollTo({left:tb.scrollLeft+cr.left-tr.left-(tr.width-cr.width)/2,behavior:'smooth'})}
-const APPV='86';
+const APPV='87';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
@@ -1244,8 +1245,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pick],[dat
 document.addEventListener('input',e=>{if(e.target.id==='pk-q'&&PK){PK.q=e.target.value;const p=e.target.selectionStart;renderPick();const i=$('#pk-q');i.focus();i.setSelectionRange(p,p)}});
 
 let altOpen=null;
-function renderSteps(o){const el=$('#steps');if(!el)return;const g=S.stepGoal??10000;if(!g){el.innerHTML='';return}const k='st|'+dKey(o),on=!!(S.steps||{})[k];
-  el.innerHTML=`<div class="stp"><span class="si2">${SICON.marche}</span><div><b>${g.toLocaleString('fr-FR')} pas</b><small>${on?'Validé':o>0?'À venir':'Objectif du jour'}</small></div>${o>0?'':`<button class="cb ${on?'on':''}" data-stepk="${k}" aria-label="Valider les pas">${CHECK}</button>`}</div>`}
+function renderSteps(o){const el=$('#steps');if(!el)return;const g=S.stepGoal??10000;const dt=dOff(o),key=wkKeyD(dt)+'-'+((dt.getDay()+6)%7);
+  const xs=((S.extra||{})[key]||[]).map((x,i)=>`<div class="stp xs"><span class="si2">${SICON[x.a]||SICON.cardio}</span><button class="xsb" data-xm="${key}#${i}"><b>${esc(ACT[x.a]||x.a)} · ${fmtMin(x.min)}</b><small>${x.done?'Faite':'Séance ajoutée'}</small></button>${o>0?'':`<button class="cb ${x.done?'on':''}" data-xdone="${key}#${i}" aria-label="Séance faite">${CHECK}</button>`}</div>`).join('');
+  if(!g){el.innerHTML=xs;return}const k='st|'+dKey(o),on=!!(S.steps||{})[k];
+  el.innerHTML=xs+`<div class="stp"><span class="si2">${SICON.marche}</span><div><b>${g.toLocaleString('fr-FR')} pas</b><small>${on?'Validé':o>0?'À venir':'Objectif du jour'}</small></div>${o>0?'':`<button class="cb ${on?'on':''}" data-stepk="${k}" aria-label="Valider les pas">${CHECK}</button>`}</div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-stepk],[data-alt],[data-altok],[data-altdel]');if(!t)return;e.stopImmediatePropagation();const ds=t.dataset;
   if(ds.stepk){S.steps=S.steps||{};S.steps[ds.stepk]=!S.steps[ds.stepk];renderAll();return}
   if(ds.alt){altOpen=altOpen===ds.alt?null:ds.alt;renderSess();return}
@@ -1262,20 +1265,24 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-mact],[dat
   if(a==='pick'){setTimeout(()=>openPick(k),200);return}
   S.skip=S.skip||{};if(a==='skip')S.skip[k]={note:''};else if(a==='unskip')delete S.skip[k];else if(a==='reset'&&S.swap)delete S.swap[k];renderAll()},true);
 
-function openSAct(key){const el=$('#asht'),al=(S.alt||{})[key];const it=[['other','Faire une autre activité'],...(al?[['back','Revenir à la séance prévue']]:[])];
+function openSAct(key){const el=$('#asht'),al=(S.alt||{})[key];const it=[['other','Faire une autre activité'],['extra','Ajouter une séance'],...(al?[['back','Revenir à la séance prévue']]:[])];
   el.innerHTML=`<div class="as-bg" data-as="close"></div><div class="as-p"><div class="as-g">${it.map(([a,l])=>`<button data-sa="${a}" data-k="${key}">${l}</button>`).join('')}</div><div class="as-g"><button data-as="close" class="as-c">Annuler</button></div></div>`;
   el.hidden=false;el.querySelector('.as-p').animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)'});el.querySelector('.as-bg').animate([{opacity:0},{opacity:1}],{duration:250})}
 let SA=null;
-function openSPick(key){SA={key,a:null};const el=$('#pick');el.hidden=false;renderSPick();el.scrollTop=0;el.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'})}
+function openSPick(key,ex){SA={key,a:null,ex:!!ex};const el=$('#pick');el.hidden=false;renderSPick();el.scrollTop=0;el.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'})}
 function renderSPick(){const[y,m,d]=SA.key.split('-').map(Number),wd=+SA.key.split('-')[3];const mon=new Date(y,m-1,d),dt=new Date(y,m-1,d+wd);
-  $('#pick').innerHTML=`<div class="pk-h"><button class="fbk ${SA.a?'':'ob-x'}" data-sp="${SA.a?'back':'close'}" aria-label="${SA.a?'Retour':'Fermer'}"></button><div><b>${SA.a?esc(ACT[SA.a])+' : combien de temps ?':'Une autre activité'}</b><small>${DAYS[wd]} ${dt.getDate()} ${dt.toLocaleDateString('fr-FR',{month:'long'})}</small></div></div>
+  $('#pick').innerHTML=`<div class="pk-h"><button class="fbk ${SA.a?'':'ob-x'}" data-sp="${SA.a?'back':'close'}" aria-label="${SA.a?'Retour':'Fermer'}"></button><div><b>${SA.a?esc(ACT[SA.a])+' : combien de temps ?':SA.ex?'Ajouter une séance':'Une autre activité'}</b><small>${DAYS[wd]} ${dt.getDate()} ${dt.toLocaleDateString('fr-FR',{month:'long'})}</small></div></div>
   <div class="pk-b"><div class="fgrp">${SA.a?[15,20,30,40,45,60,75,90,120,150].map(mn=>`<button class="frow" data-spm="${mn}"><span>${fmtMin(mn)}</span></button>`).join(''):Object.entries(ACT).map(([k,v])=>`<button class="frow" data-spa="${k}"><span class="si2">${SICON[k]||SICON.cardio}</span><span>${v}</span><i class="fch"></i></button>`).join('')}</div></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-sact],[data-sa],[data-sp],[data-spa],[data-spm]');if(!t)return;e.stopImmediatePropagation();const ds=t.dataset;
   if(ds.sact){openSAct(ds.sact);return}
-  if(ds.sa){closeAct();if(ds.sa==='other')setTimeout(()=>openSPick(ds.k),200);else{delete S.alt[ds.k];renderAll()}return}
+  if(ds.sa){closeAct();if(ds.sa==='other'||ds.sa==='extra')setTimeout(()=>openSPick(ds.k,ds.sa==='extra'),200);else{delete S.alt[ds.k];renderAll()}return}
   if(ds.sp==='close'){closePickS();return}if(ds.sp==='back'){SA.a=null;renderSPick();return}
   if(ds.spa){SA.a=ds.spa;renderSPick();$('#pick').scrollTop=0;return}
-  if(ds.spm){S.alt=S.alt||{};S.alt[SA.key]={a:SA.a,min:+ds.spm};closePickS();renderAll()}},true);
+  if(ds.spm){if(SA.ex){S.extra=S.extra||{};(S.extra[SA.key]=S.extra[SA.key]||[]).push({a:SA.a,min:+ds.spm,done:false})}else{S.alt=S.alt||{};S.alt[SA.key]={a:SA.a,min:+ds.spm}}closePickS();renderAll()}},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-xdone],[data-xm],[data-xdel]');if(!t)return;e.stopImmediatePropagation();const ds=t.dataset;
+  if(ds.xdone){const[k,i]=ds.xdone.split('#');const x=S.extra[k][+i];x.done=!x.done;renderAll();return}
+  if(ds.xm){const el=$('#asht');el.innerHTML=`<div class="as-bg" data-as="close"></div><div class="as-p"><div class="as-g"><button data-xdel="${ds.xm}" style="color:#e5484d">Supprimer cette séance</button></div><div class="as-g"><button data-as="close" class="as-c">Annuler</button></div></div>`;el.hidden=false;el.querySelector('.as-p').animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)'});return}
+  if(ds.xdel){const[k,i]=ds.xdel.split('#');S.extra[k].splice(+i,1);if(!S.extra[k].length)delete S.extra[k];closeAct();renderAll()}},true);
 function closePickS(){SA=null;const el=$('#pick');el.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{el.hidden=true;el.innerHTML=''}}
 
 let wOpen=false;
