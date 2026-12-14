@@ -464,6 +464,7 @@ body:not([data-v=home]):not([data-v=sport]) #steps{display:none}
 .as-g{background:light-dark(rgba(255,255,255,.92),rgba(44,44,48,.92));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:16px;overflow:hidden;margin-top:8px}
 .as-g button{display:block;width:100%;border:0;background:none;color:var(--acc);font:inherit;font-size:18px;padding:16px;cursor:pointer}
 .as-g button+button{border-top:.5px solid var(--sep)}.as-c{font-weight:600}
+.smod{display:block;margin:8px 0 0;padding:8px 0}.frow .si2{margin-right:2px;flex:none!important}
 </style>
 </head>
 <body>
@@ -844,12 +845,11 @@ function renderPlayer(){if(!PL)return;const se=PL.se,n=se.lines.length,i=PL.i,li
   <div class="pl-nav">${i>0?`<button class="btn ghost" data-pl="prev">Précédent</button>`:'<span></span>'}${i<n-1?`<button class="btn" data-pl="next">Suivant</button>`:`<button class="btn" data-pl="finish">Terminer la séance</button>`}</div></div>`}
 
 function renderSess(){const el=$('#sess');if(!el)return;const W=week(),o=selOff,dt=dOff(o),di=(dt.getDay()+6)%7,se=seAt(o,W),key=wkKeyD(dt)+'-'+di,st=stateD(o,se);renderSteps(o);
-  const altF=altOpen===key?`<div class="altf"><select class="ssel" id="alt-a">${Object.entries(ACT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select class="ssel" id="alt-m">${[15,20,30,40,45,60,75,90,120].map(m=>`<option value="${m}" ${m===30?'selected':''}>${fmtMin(m)}</option>`).join('')}</select><button class="chip sm on" data-altok="${key}">Valider</button></div>`:'';
-  const altB=o>0?'':(S.alt||{})[key]?`<button class="lnk" data-altdel="${key}">Annuler la séance remplacée</button>`:`<button class="lnk" data-alt="${key}">${se?'J\'ai fait une autre séance':'J\'ai fait une séance'}</button>`;
+  const altB=st==='before'?'':`<button class="mmod smod" data-sact="${key}">Modifier</button>`;const altF='';
   if(!se){el.className='sess2 rest';el.innerHTML=`<div class="s-head"><div class="s-txt"><span class="tag c">Repos actif</span><div class="s-title">Récupère</div><div class="s-sub">Marche 30 min, mobilité 10 min, dors 8 h</div></div></div><div class="s-more"><div class="s-in">${altB}${altF}</div></div>`;return}
   const rx=!se.cardio?se.meta.split(',')[0]:'';const done=!!S.done[key];
   el.className='sess2'+(se.cardio?' c':'');
-  el.innerHTML=`<div class="s-head"><div class="s-txt"><span class="tag ${se.cardio?'c':''}">${esc(se.cardio?'Cardio':'Musculation')} · ${esc(se.dur)}</span><div class="s-title">${esc(se.title)}</div><div class="s-sub">${se.alt?'Séance remplacée · ':''}${done?'Faite, bravo':se.cardio?esc(se.meta):(se.lines.length-1)+' exercices'+(/circuit/.test(rx)?' en circuit':'')}</div></div>${st==='before'?'':`<button class="cb ${done?'on':''}" data-done="${key}" aria-label="${done?'Séance faite':'Marquer comme faite'}">${CHECK}</button>`}</div>
+  el.innerHTML=`<div class="s-head"><div class="s-txt"><span class="tag ${se.cardio?'c':''}">${esc(se.cardio?'Cardio':'Musculation')} · ${esc(se.dur)}</span><div class="s-title">${esc(se.title)}</div><div class="s-sub">${se.alt?'Activité choisie · ':''}${done?'Faite, bravo':se.cardio?esc(se.meta):(se.lines.length-1)+' exercices'+(/circuit/.test(rx)?' en circuit':'')}</div></div>${st==='before'?'':`<button class="cb ${done?'on':''}" data-done="${key}" aria-label="${done?'Séance faite':'Marquer comme faite'}">${CHECK}</button>`}</div>
   <div class="s-more"><div class="s-in">${se.cardio?`<p class="rex">${esc(se.lines[1])}</p>`:`<ol class="rexl">${se.lines.slice(1).map(l=>`<li><span>${esc(l.replace(/ (haltères?|kettlebell|barre)$/,''))}</span><em>${esc(rx.replace(/ en circuit/,''))}</em></li>`).join('')}</ol>`}
   ${st==='before'||done?'':`<button class="obtn" data-play="${o}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Commencer</button>`}${altB}${altF}</div></div>`}
 let foodPage=null,recTemp='',recFood=[],rfOpen=false;
@@ -1105,7 +1105,7 @@ scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!==
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){if(curV==='home'||curV==='sport'){const n=Math.max(RANGE[0],Math.min(RANGE[1],selOff+(dx<0?1:-1)));if(n!==selOff){selOff=n;renderAll();showSel();const a=[$('#sess'),$('#steps'),$('#v-'+curV)];a.forEach(x=>x&&x.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'}))}}else{const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}}},{passive:true});
 function showSel(){const tb=$('#tbls'),c=$(`#tbls .tc[data-off="${selOff}"]`);if(!tb||!c)return;const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left+8||cr.right>tr.right-8)tb.scrollTo({left:tb.scrollLeft+cr.left-tr.left-(tr.width-cr.width)/2,behavior:'smooth'})}
-const APPV='83';
+const APPV='84';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
@@ -1237,6 +1237,22 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-mact],[dat
   if(ds.mact){openAct(ds.mact);return}const a=ds.as,k=ds.k;closeAct();if(a==='close')return;
   if(a==='pick'){setTimeout(()=>openPick(k),200);return}
   S.skip=S.skip||{};if(a==='skip')S.skip[k]={note:''};else if(a==='unskip')delete S.skip[k];else if(a==='reset'&&S.swap)delete S.swap[k];renderAll()},true);
+
+function openSAct(key){const el=$('#asht'),al=(S.alt||{})[key];const it=[['other','Faire une autre activité'],...(al?[['back','Revenir à la séance prévue']]:[])];
+  el.innerHTML=`<div class="as-bg" data-as="close"></div><div class="as-p"><div class="as-g">${it.map(([a,l])=>`<button data-sa="${a}" data-k="${key}">${l}</button>`).join('')}</div><div class="as-g"><button data-as="close" class="as-c">Annuler</button></div></div>`;
+  el.hidden=false;el.querySelector('.as-p').animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)'});el.querySelector('.as-bg').animate([{opacity:0},{opacity:1}],{duration:250})}
+let SA=null;
+function openSPick(key){SA={key,a:null};const el=$('#pick');el.hidden=false;renderSPick();el.scrollTop=0;el.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'})}
+function renderSPick(){const[y,m,d]=SA.key.split('-').map(Number),wd=+SA.key.split('-')[3];const mon=new Date(y,m-1,d),dt=new Date(y,m-1,d+wd);
+  $('#pick').innerHTML=`<div class="pk-h"><button class="fbk ${SA.a?'':'ob-x'}" data-sp="${SA.a?'back':'close'}" aria-label="${SA.a?'Retour':'Fermer'}"></button><div><b>${SA.a?esc(ACT[SA.a])+' : combien de temps ?':'Une autre activité'}</b><small>${DAYS[wd]} ${dt.getDate()} ${dt.toLocaleDateString('fr-FR',{month:'long'})}</small></div></div>
+  <div class="pk-b"><div class="fgrp">${SA.a?[15,20,30,40,45,60,75,90,120,150].map(mn=>`<button class="frow" data-spm="${mn}"><span>${fmtMin(mn)}</span></button>`).join(''):Object.entries(ACT).map(([k,v])=>`<button class="frow" data-spa="${k}"><span class="si2">${SICON[k]||SICON.cardio}</span><span>${v}</span><i class="fch"></i></button>`).join('')}</div></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sact],[data-sa],[data-sp],[data-spa],[data-spm]');if(!t)return;e.stopImmediatePropagation();const ds=t.dataset;
+  if(ds.sact){openSAct(ds.sact);return}
+  if(ds.sa){closeAct();if(ds.sa==='other')setTimeout(()=>openSPick(ds.k),200);else{delete S.alt[ds.k];renderAll()}return}
+  if(ds.sp==='close'){closePickS();return}if(ds.sp==='back'){SA.a=null;renderSPick();return}
+  if(ds.spa){SA.a=ds.spa;renderSPick();$('#pick').scrollTop=0;return}
+  if(ds.spm){S.alt=S.alt||{};S.alt[SA.key]={a:SA.a,min:+ds.spm};closePickS();renderAll()}},true);
+function closePickS(){SA=null;const el=$('#pick');el.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{el.hidden=true;el.innerHTML=''}}
 addEventListener('hashchange',route);
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 renderAll();route();
