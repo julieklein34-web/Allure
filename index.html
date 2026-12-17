@@ -141,7 +141,7 @@ button.row.shop:first-child{border-top:0}
 .meals{padding:4px 16px}
 .mrow{border-top:.5px solid var(--sep)}
 .mrow:first-child{border-top:0}
-.mrow summary{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0}
+.mrow summary{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0}
 .mrow time{font-size:14px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
 .mrow b{display:block;font-weight:600}
 .mrow small{display:block;font-size:13px;color:var(--mute)}
@@ -485,6 +485,12 @@ body:not([data-v=home]):not([data-v=sport]) #steps{display:none}
 .ate-v{text-align:center}.ate-v b{display:block;font-size:24px;font-weight:700}.ate-v span{color:var(--mute);font-size:14.5px}
 .ate-n{display:flex;justify-content:space-between;margin:22px 4px 0}.ate-n div{text-align:center}.ate-n b{display:block;font-size:24px;font-weight:700}.ate-n span{color:var(--mute);font-size:12px}
 .ate-tip{background:var(--fill);border-radius:14px;padding:12px 14px;font-size:14.5px;margin:20px 0 0}
+
+.mcb{width:30px;height:30px;border-radius:50%;border:2px solid var(--sep);background:none;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0;margin-right:2px}
+.mcb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.mcb:not(.on) svg{opacity:0}.mcb.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.mrow.past.eaten{opacity:1}
+.cb.part{border-color:var(--sep);background:conic-gradient(color-mix(in srgb,var(--acc) 35%,transparent) calc(var(--pc)*1%),transparent 0)}
+.stpf{padding:16px}.stpf b{display:block;text-align:center;font-size:17px;margin-bottom:10px}.stpf .note{width:100%;text-align:center;font-size:20px;margin:0}.stpf button{border-top:0!important;margin-top:8px}
 </style>
 </head>
 <body>
@@ -730,7 +736,7 @@ function mealRow(fo,k,l,day,sh,isNext){const swp=(S.swap||{})[dKey(fo)+'|'+k],r=
   if(!r)return'';const p=portion(r,sh);const cv=recV(r,Math.floor((fo+todayIdx)/7)+r.i),kc=cv?cv.kcal:r.kcal,pr=cv?cv.prot:r.prot;
   const info=tag==='cook'?` · cuisine pour ${day.n} repas`:tag==='rest'?' · restes':tag==='swap'?' · changé':'';
   const sub=sk?`Mangé ailleurs${sk.note?' · '+esc(sk.note):''}`:`${l}${info} · ${Math.round(kc*p)} kcal`;
-  return`<details class="mrow${isNext&&!sk?' next':''}${past?' past':''}${sk?' skipped':''}"${sk?'':` data-rid="${r.i}" data-rv="${cv?r.v.indexOf(cv):-1}"`}><summary><time>${hm(t)}</time><span><b>${esc(sk?(sk.note||l):cv?cv.n:r.n)}</b><small>${sub}</small></span></summary><div class="mbody">${sk?`<p class="small">Prévu : ${esc(r.n)}</p>`:`${recPrev(r,cv)}${(S.plate||{})[key]?(()=>{const pl=S.plate[key];return`<button class="ateRow" style="margin-top:8px" data-ateplate="${key}">${plateSVG(pl.mix,pl.score,40,false)}<span><b>Ton assiette</b><small>${pl.score}/10 · ${esc(ateVerdict(pl.score))}</small></span></button>`})():''}<div class="mfoot"><p class="small">Ta portion : × ${num(p)} · ${Math.round(pr*p)} g de protéines</p><button class="mmod" data-mact="${key}">Modifier</button></div>`}
+  return`<details class="mrow${isNext&&!sk?' next':''}${past?' past':''}${sk?' skipped':''}${(S.ate||{})[key]?' eaten':''}"${sk?'':` data-rid="${r.i}" data-rv="${cv?r.v.indexOf(cv):-1}"`}><summary><time>${hm(t)}</time><span><b>${esc(sk?(sk.note||l):cv?cv.n:r.n)}</b><small>${sub}</small></span>${fo>0?'<i></i>':`<button class="mcb ${(S.ate||{})[key]?'on':''}" data-mcheck="${key}" aria-label="Repas mangé">${CHECK}</button>`}</summary><div class="mbody">${sk?`<p class="small">Prévu : ${esc(r.n)}</p>`:`${recPrev(r,cv)}${(S.plate||{})[key]?(()=>{const pl=S.plate[key];return`<button class="ateRow" style="margin-top:8px" data-ateplate="${key}">${plateSVG(pl.mix,pl.score,40,false)}<span><b>Ton assiette</b><small>${pl.score}/10 · ${esc(ateVerdict(pl.score))}</small></span></button>`})():''}<div class="mfoot"><p class="small">Ta portion : × ${num(p)} · ${Math.round(pr*p)} g de protéines</p><button class="mmod" data-mact="${key}">Modifier</button></div>`}
   ${sk?`<div class="skipbox">${sk.mix?`<button class="ateRow" data-ateopen="${key}">${plateSVG(sk.mix,sk.score,40,false)}<span><b>${esc(sk.note||'Repas dehors')}</b><small>${sk.score}/10 · ${esc(ateVerdict(sk.score))}</small></span></button>`:`<button class="ateRow" data-ateopen="${key}"><span><b>${esc(sk.note||'Repas dehors')}</b><small>Ajoute ce que tu as mangé</small></span></button>`}<div class="mfoot"><span></span><button class="mmod" data-mact="${key}">Modifier</button></div></div>`:''}</div></details>`}
 const LOOK={poulet:['#e6bf86','chunk'],dinde:['#edd3ae','slab'],boeuf:['#7a3b26','dot'],saumon:['#ef8558','slab'],thon:['#c2564b','chunk'],cabillaud:['#f6f0e6','slab'],crevettes:['#f49a7a','round'],oeufs:['#fff7de','egg'],tofu:['#f1e2bf','chunk'],tempeh:['#b98a4e','chunk'],lentilles:['#e07b39','dot'],poischiches:['#e5c07b','dot'],haricotsrouges:['#8a2c2c','dot'],skyr:['#fbfaf6','base'],feta:['#fbf8ef','chunk'],mozzarella:['#fffdf2','round'],parmesan:['#f1df9c','strip'],riz:['#fbfaf2','dot'],pates:['#e6c475','strip'],quinoa:['#e6d3a2','dot'],patatedouce:['#ec8a3a','chunk'],pdt:['#f0d593','chunk'],avoine:['#e2cd9a','dot'],pain:['#c58b4e','slab'],semoule:['#efd794','dot'],tortillas:['#ead097','slab'],brocoli:['#3f8f3a','floret'],epinards:['#2f6b2b','leaf'],courgette:['#86b350','round'],poivron:['#d9342b','strip'],tomate:['#e0412f','round'],carotte:['#f08c24','strip'],champignons:['#c4a274','round'],oignon:['#b77fa8','strip'],avocat:['#9cc25a','leaf'],haricotsverts:['#4f9a3c','strip'],choufleur:['#f2ecd9','floret'],salade:['#8cc66a','leaf'],concombre:['#bfdc8f','round'],aubergine:['#5b3a5e','round'],banane:['#f6e08a','round'],fruitsrouges:['#b3243c','dot'],pomme:['#d8e27a','chunk'],mangue:['#f7b733','chunk'],citron:['#f5e04a','leaf'],cacahuete:['#b97a3c','drizzle'],amandes:['#c99a6b','leaf'],coco:['#f7f3ea','drizzle'],curry:['#e2a72e','base'],soja:['#4a2a1a','drizzle'],pesto:['#5f8a2a','drizzle'],miel:['#e9a92a','drizzle'],chocolat:['#3b2418','dot']};
 function plate(r){return '';
@@ -934,7 +940,7 @@ function renderProgress(){
   const el=Math.max(0,(now-S.start)/(7*864e5));const left=P.msg?null:Math.max(0,P.weeks-Math.floor(el));
   const t=TIPS[Math.floor((now-new Date(now.getFullYear(),0,0))/864e5)%TIPS.length];const max=Math.max(4,P.weeks||12);if(S.photoW>max)S.photoW=max;
   $('#v-progress').innerHTML=`<p class="date">Objectif et suivi</p><h1>Progrès</h1>
-  ${card(`<div class="rings">${ring(planned?done/planned:0,P.msg?0:el/P.weeks)}<div class="rl"><div><span>Séances cette semaine</span><b class="a">${done}/${planned}</b></div><div><span>Objectif dans</span><b class="c">${P.msg?'À ajuster':left+' sem.'}</b></div>${(S.stepGoal??10000)?`<div><span>Pas validés cette semaine</span><b>${[0,1,2,3,4,5,6].filter(d=>(S.steps||{})['st|'+dKey(d-todayIdx)]).length}/7</b></div>`:''}</div></div>`)}
+  ${card(`<div class="rings">${ring(planned?done/planned:0,P.msg?0:el/P.weeks)}<div class="rl"><div><span>Séances cette semaine</span><b class="a">${done}/${planned}</b></div><div><span>Objectif dans</span><b class="c">${P.msg?'À ajuster':left+' sem.'}</b></div>${(S.stepGoal??10000)?`<div><span>Pas validés cette semaine</span><b>${[0,1,2,3,4,5,6].filter(d=>{const v=(S.steps||{})['st|'+dKey(d-todayIdx)];return v===true||(typeof v==='number'&&v>=(S.stepGoal??10000))}).length}/7</b></div>`:''}</div></div>`)}
   <h2>Ton objectif</h2>
   ${P.msg?card(`<p>${esc(P.msg)}</p><a class="btn ghost" href="#me" style="text-decoration:none">Modifier mon objectif</a>`):(()=>{const kg=P.unit==='kg',lg=(S.wlog||[]),cur=kg?(lg.length?lg[lg.length-1].w:S.w):0,df=kg?Math.round((cur-(S.w0??S.w))*10)/10:0,st0=new Date(S.start);
    const pct=Math.round(100*Math.min(1,el/(P.weeks||1)));
@@ -1140,7 +1146,7 @@ scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!==
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){if(curV==='home'||curV==='sport'){const n=Math.max(RANGE[0],Math.min(RANGE[1],selOff+(dx<0?1:-1)));if(n!==selOff){selOff=n;renderAll();showSel();const a=[$('#sess'),$('#steps'),$('#v-'+curV)];a.forEach(x=>x&&x.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'}))}}else{const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}}},{passive:true});
 function showSel(){const tb=$('#tbls'),c=$(`#tbls .tc[data-off="${selOff}"]`);if(!tb||!c)return;const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left+8||cr.right>tr.right-8)tb.scrollTo({left:tb.scrollLeft+cr.left-tr.left-(tr.width-cr.width)/2,behavior:'smooth'})}
-const APPV='90';
+const APPV='91';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
@@ -1258,10 +1264,10 @@ document.addEventListener('input',e=>{if(e.target.id==='pk-q'&&PK){PK.q=e.target
 let altOpen=null;
 function renderSteps(o){const el=$('#steps');if(!el)return;const g=S.stepGoal??10000;const dt=dOff(o),key=wkKeyD(dt)+'-'+((dt.getDay()+6)%7);
   const xs=((S.extra||{})[key]||[]).map((x,i)=>`<div class="stp xs"><span class="si2">${SICON[x.a]||SICON.cardio}</span><button class="xsb" data-xm="${key}#${i}"><b>${esc(ACT[x.a]||x.a)} · ${fmtMin(x.min)}</b><small>${x.done?'Faite':'Séance ajoutée'}</small></button>${o>0?'':`<button class="cb ${x.done?'on':''}" data-xdone="${key}#${i}" aria-label="Séance faite">${CHECK}</button>`}</div>`).join('');
-  if(!g){el.innerHTML=xs;return}const k='st|'+dKey(o),on=!!(S.steps||{})[k];
-  el.innerHTML=xs+`<div class="stp"><span class="si2">${SICON.marche}</span><div><b>${g.toLocaleString('fr-FR')} pas</b><small>${on?'Validé':o>0?'À venir':'Objectif du jour'}</small></div>${o>0?'':`<button class="cb ${on?'on':''}" data-stepk="${k}" aria-label="Valider les pas">${CHECK}</button>`}</div>`}
+  if(!g){el.innerHTML=xs;return}const k='st|'+dKey(o),sv=(S.steps||{})[k],on=sv===true||(typeof sv==='number'&&sv>=g),part=typeof sv==='number'&&sv<g;
+  el.innerHTML=xs+`<div class="stp"><span class="si2">${SICON.marche}</span><button class="xsb" ${o>0?'disabled':`data-stepm="${k}"`}><b>${part?sv.toLocaleString('fr-FR')+' pas':g.toLocaleString('fr-FR')+' pas'}</b><small>${on?'Objectif atteint':part?`sur ${g.toLocaleString('fr-FR')} · ${Math.round(sv/g*100)} %`:o>0?'À venir':'Objectif du jour · touche pour préciser'}</small></button>${o>0?'':`<button class="cb ${on?'on':''} ${part?'part':''}" data-stepk="${k}" aria-label="Valider les pas" style="--pc:${part?Math.round(sv/g*100):0}">${CHECK}</button>`}</div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-stepk],[data-alt],[data-altok],[data-altdel]');if(!t)return;e.stopImmediatePropagation();const ds=t.dataset;
-  if(ds.stepk){S.steps=S.steps||{};S.steps[ds.stepk]=!S.steps[ds.stepk];renderAll();return}
+  if(ds.stepk){S.steps=S.steps||{};const v=S.steps[ds.stepk];S.steps[ds.stepk]=v===true?false:true;renderAll();return}
   if(ds.alt){altOpen=altOpen===ds.alt?null:ds.alt;renderSess();return}
   if(ds.altok){S.alt=S.alt||{};S.alt[ds.altok]={a:$('#alt-a').value,min:+$('#alt-m').value};S.done[ds.altok]=true;altOpen=null;renderAll();return}
   if(ds.altdel){delete S.alt[ds.altdel];delete S.done[ds.altdel];renderAll()}},true);
@@ -1367,6 +1373,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ate],[data
   if(ds.atep){ATE.por=ds.atep;renderAte();return}
   if(ds.ate==='close'){closeAte();return}
   if(ds.ate==='ok'){const pc=normMix(ATE.mix),rec={note:ATE.name.trim(),mix:{...ATE.mix},pc,por:ATE.por,score:ateScore(pc,ATE.por)};if(ATE.mode==='plate'){S.plate=S.plate||{};S.plate[ATE.key]=rec}else{S.skip=S.skip||{};S.skip[ATE.key]=rec}ATE.res=true;renderAll();renderAte();$('#pick').scrollTop=0}},true);
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mcheck],[data-stepm],[data-stpa],[data-stpok]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const ds=t.dataset;
+  if(ds.mcheck){S.ate=S.ate||{};S.ate[ds.mcheck]=!S.ate[ds.mcheck];t.classList.toggle('on',S.ate[ds.mcheck]);const dd=t.closest('.mrow');if(dd)dd.classList.toggle('eaten',S.ate[ds.mcheck]);save();renderProgress();return}
+  if(ds.stepm){const k=ds.stepm,v=(S.steps||{})[k],el=$('#asht');el.innerHTML=`<div class="as-bg" data-as="close"></div><div class="as-p"><div class="as-g"><button data-stpa="full" data-k="${k}">Objectif atteint</button><button data-stpa="less" data-k="${k}">J'en ai fait moins…</button>${v?`<button data-stpa="clear" data-k="${k}">Effacer</button>`:''}</div><div class="as-g"><button data-as="close" class="as-c">Annuler</button></div></div>`;el.hidden=false;el.querySelector('.as-p').animate([{transform:'translateY(110%)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.32,.72,0,1)'});return}
+  if(ds.stpa){const k=ds.k;S.steps=S.steps||{};if(ds.stpa==='full'){S.steps[k]=true;closeAct();renderAll();return}if(ds.stpa==='clear'){delete S.steps[k];closeAct();renderAll();return}
+    const v=S.steps[k],g=S.stepGoal??10000;$('#asht .as-p').innerHTML=`<div class="as-g stpf"><b>Combien de pas ?</b><input class="note" id="stp-in" type="text" inputmode="numeric" value="${typeof v==='number'?v:Math.round(g*.7)}"><button data-stpok="${k}" class="as-c">Valider</button></div><div class="as-g"><button data-as="close">Annuler</button></div>`;const i=$('#stp-in');i.focus();i.select();return}
+  if(ds.stpok){const n=parseInt(String($('#stp-in').value).replace(/\D/g,''),10);if(n>=0){S.steps=S.steps||{};S.steps[ds.stpok]=n}closeAct();renderAll()}},true);
 addEventListener('hashchange',route);
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 renderAll();route();
