@@ -1171,7 +1171,7 @@ scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!==
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){if(curV==='home'||curV==='sport'){const n=Math.max(RANGE[0],Math.min(RANGE[1],selOff+(dx<0?1:-1)));if(n!==selOff){selOff=n;renderAll();showSel();const a=[$('#sess'),$('#steps'),$('#v-'+curV)];a.forEach(x=>x&&x.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'}))}}else{const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}}},{passive:true});
 function showSel(){const tb=$('#tbls'),c=$(`#tbls .tc[data-off="${selOff}"]`);if(!tb||!c)return;const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left+8||cr.right>tr.right-8)tb.scrollTo({left:tb.scrollLeft+cr.left-tr.left-(tr.width-cr.width)/2,behavior:'smooth'})}
-const APPV='95';
+const APPV='96';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
@@ -1276,7 +1276,7 @@ function openPick(key,mode){const[dk,k]=key.split('|');PK={key,mode:mode||'',m:k
 function closePick(){const el=$('#pick');PK=null;el.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{el.hidden=true;el.innerHTML=''}}
 function renderPick(){const[dk,k]=PK.key.split('|'),[y,m,d]=dk.split('-').map(Number),dt=new Date(y,m-1,d);const SLN={pd:'petit-déj',lunch:'déjeuner',din:'dîner'}[k];
   const q=nrm(PK.q.trim());const L=recSort(allR().filter(r=>dietOK(r)&&r.m===PK.m&&recOK(r,PK.F)&&(!q||nrm(r.n+' '+(r.v||[]).map(x=>x.n).join(' ')).includes(q))),PK.sort);
-  const LL=PK.mode==='ate'?(q?LIB.map((x,i)=>[x,i]).filter(([x])=>nrm(x[0]+' '+x[7]).includes(q)).slice(0,30):LIBPOP.map(n=>[LIB.find(x=>x[0]===n),LIB.findIndex(x=>x[0]===n)]).filter(z=>z[0])):[];
+  const LL=(PK.mode==='ate'||q)?(q?LIB.map((x,i)=>[x,i]).filter(([x])=>nrm(x[0]+' '+x[7]).includes(q)).slice(0,30):LIBPOP.map(n=>[LIB.find(x=>x[0]===n),LIB.findIndex(x=>x[0]===n)]).filter(z=>z[0])):[];
   const libH=LL.length?`<div class="fcap">${q?'Plats courants':'Souvent mangés dehors'}</div><div class="fgrp">${LL.map(([x,i])=>`<button class="frow" data-lib="${i}"><span>${esc(x[0])}<small style="display:block;color:var(--mute);font-size:13px">${esc(x[7])} · ${x[1]} kcal · ${x[2]} g de protéines</small></span><i class="fch"></i></button>`).join('')}</div>`:'';
   const cur=(S.swap||{})[PK.key];
   $('#pick').innerHTML=`<div class="pk-h"><button class="fbk ob-x" data-pk="close" aria-label="Fermer"></button><div><b>${PK.mode==='ate'?'Qu\'as-tu mangé ?':'Changer le '+SLN}</b><small>${DAYS[(dt.getDay()+6)%7]} ${dt.getDate()} ${dt.toLocaleDateString('fr-FR',{month:'long'})}</small></div></div>
