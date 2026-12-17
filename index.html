@@ -716,6 +716,7 @@ function recHTML(r,cur){if(!cur)return`<p style="margin:6px 0">${esc(r.how)}</p>
 const byId=i=>allR().find(r=>r.i===+i);
 const ranked=m=>allR().filter(r=>r.m===m&&dietOK(r)).map(r=>({r,s:scoreR(r)})).filter(o=>o.s>=.5||o.r.custom).sort((a,b)=>b.s-a.s||((a.r.i*7+S.seed*13)%11)-((b.r.i*7+S.seed*13)%11)).map(o=>o.r);
 function discover(){const lk=new Set(S.foods);return allR().filter(r=>r.m==='r'&&dietOK(r)&&scoreR(r)<.7&&scoreR(r)>=.25).sort((a,b)=>((a.i*7+S.seed*5)%13)-((b.i*7+S.seed*5)%13))}
+const COOKAT={any:'Peu importe',midi:'Le midi',soir:'Le soir',we:'Le week-end'};
 const batchN=()=>Math.max(1,Math.min(4,S.batchN||(S.batch===false?1:2)));
 const awayRule=(d,k)=>(S.away||[]).find(r=>r.days.includes(d)&&r.slots.includes(k));
 const regRule=(d,k)=>(S.reg||[]).find(r=>r.id!==''&&r.days.includes(d)&&r.slots.includes(k)&&byId(r.id));
@@ -724,9 +725,12 @@ function meals(){
   const rot=(l,i)=>l.length?l[((i%l.length)+l.length+S.seed)%l.length]:null;const fx=S.fix||{},N=batchN();
   const days=DAYS.map((_,d)=>{const a=awayRule(d,'pd'),g=regRule(d,'pd');return{pd:a?null:g?byId(g.id):fx.pd?byId(fx.pd):rot(pd,d),lunch:null,din:null,tag:{pd:a?'away':g?'fixed':'',lunch:'',din:''},away:{pd:a}}});
   const slots=[];days.forEach((dy,d)=>['lunch','din'].forEach(k=>{const a=awayRule(d,k),g=regRule(d,k);if(a){dy.tag[k]='away';dy.away[k]=a}else if(g){dy[k]=byId(g.id);dy.tag[k]='fixed'}else slots.push([d,k])}));
-  const ds=S.discover?discover():[];let c=-1,cur=null;
+  const ds=S.discover?discover():[];let c=-1,cur=null,rem=0,qi=-1;const pf=S.cookAt||'any',qk=rp.filter(r=>(recV(r,0)||r).t<=20);
   slots.forEach(([d,k],j)=>{const dy=days[d];if(fx[k]){dy[k]=byId(fx[k]);dy.tag[k]='fixed';return}
-    if(j%N===0){c++;cur=(ds.length&&c===3)?ds[S.seed%ds.length]:rot(rp,c);dy.tag[k]=N>1?'cook':''}else dy.tag[k]='rest';dy[k]=cur});
+    const ok=pf==='any'||(pf==='midi'&&k==='lunch')||(pf==='soir'&&k==='din')||(pf==='we'&&d>=5);
+    if(rem>0){dy.tag[k]='rest';dy[k]=cur;rem--}
+    else if(ok){c++;cur=(ds.length&&c===3)?ds[S.seed%ds.length]:rot(rp,c);rem=N-1;dy.tag[k]=N>1?'cook':'';dy[k]=cur}
+    else{qi++;dy[k]=rot(qk.length?qk:rp,qi+S.seed);dy.tag[k]='quick'}});
   days.forEach(dy=>dy.n=N);return days;
 }
 const dKey=o=>{const d=dOff(o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -734,7 +738,7 @@ function mealRow(fo,k,l,day,sh,isNext){const swp=(S.swap||{})[dKey(fo)+'|'+k],r=
   const past=t.getTime()+90*6e4<now.getTime(),key=dKey(fo)+'|'+k,sk=(S.skip||{})[key];
   if(tag==='away'){const a=day.away[k];return`<details class="mrow skipped${past?' past':''}"><summary><time>${hm(t)}</time><span><b>${esc(a.label||'À l\'extérieur')}</b><small>${l} · habitude régulière</small></span></summary><div class="mbody"><p class="small">Ce repas n'est pas planifié. Modifie tes habitudes dans les réglages Cuisine.</p></div></details>`}
   if(!r)return'';const p=portion(r,sh);const cv=recV(r,Math.floor((fo+todayIdx)/7)+r.i),kc=cv?cv.kcal:r.kcal,pr=cv?cv.prot:r.prot;
-  const info=tag==='cook'?` · cuisine pour ${day.n} repas`:tag==='rest'?' · restes':tag==='swap'?' · changé':'';
+  const info=tag==='cook'?` · cuisine pour ${day.n} repas`:tag==='rest'?' · restes':tag==='swap'?' · changé':tag==='quick'?' · plat rapide':'';
   const sub=sk?`Mangé ailleurs${sk.note?' · '+esc(sk.note):''}`:`${l}${info} · ${Math.round(kc*p)} kcal`;
   return`<details class="mrow${isNext&&!sk?' next':''}${past?' past':''}${sk?' skipped':''}${(S.ate||{})[key]?' eaten':''}"${sk?'':` data-rid="${r.i}" data-rv="${cv?r.v.indexOf(cv):-1}"`}><summary><time>${hm(t)}</time><span><b>${esc(sk?(sk.note||l):cv?cv.n:r.n)}</b><small>${sub}</small></span>${fo>0?'<i></i>':`<button class="mcb ${(S.ate||{})[key]?'on':''}" data-mcheck="${key}" aria-label="Repas mangé">${CHECK}</button>`}</summary><div class="mbody">${sk?`<p class="small">Prévu : ${esc(r.n)}</p>`:`${recPrev(r,cv)}${(S.plate||{})[key]?(()=>{const pl=S.plate[key];return`<button class="ateRow" style="margin-top:8px" data-ateplate="${key}">${plateSVG(pl.mix,pl.score,40,false)}<span><b>Ton assiette</b><small>${pl.score}/10 · ${esc(ateVerdict(pl.score))}</small></span></button>`})():''}<div class="mfoot"><p class="small">Ta portion : × ${num(p)} · ${Math.round(pr*p)} g de protéines</p><button class="mmod" data-mact="${key}">Modifier</button></div>`}
   ${sk?`<div class="skipbox">${sk.mix?`<button class="ateRow" data-ateopen="${key}">${plateSVG(sk.mix,sk.score,40,false)}<span><b>${esc(sk.note||'Repas dehors')}</b><small>${sk.score}/10 · ${esc(ateVerdict(sk.score))}</small></span></button>`:`<button class="ateRow" data-ateopen="${key}"><span><b>${esc(sk.note||'Repas dehors')}</b><small>Ajoute ce que tu as mangé</small></span></button>`}<div class="mfoot"><span></span><button class="mmod" data-mact="${key}">Modifier</button></div></div>`:''}</div></details>`}
@@ -908,7 +912,8 @@ function renderFood(){const P=plan(),M=meals();
   let body=
    sec('diet','Régime',(S.diet&&S.diet!=='omni'?DL[S.diet]:'Tout')+(S.gf||S.lf?' +':''),`<div class="chips">${Object.entries(DL).map(([k,v])=>`<button class="chip" data-diet="${k}" aria-pressed="${(S.diet||'omni')===k}">${v}</button>`).join('')}</div><div class="rows">${sw('gf',S.gf,'Sans gluten')}${sw('lf',S.lf,'Sans lactose')}</div>`)+
    sec('gouts','Aliments aimés',`${S.foods.length}`,`<div class="chips" style="margin-bottom:10px"><button class="chip" data-act="allfood">Tout cocher</button><button class="chip" data-act="nofood">Tout décocher</button></div>`+Object.entries(FOODS).map(([c,o])=>`<div class="lbl" style="margin:10px 2px 8px">${c}</div><div class="chips">${Object.entries(o).map(([k,v])=>`<button class="chip" data-food="${k}" aria-pressed="${S.foods.includes(k)}">${esc(v)}</button>`).join('')}</div>`).join(''))+
-   sec('rythme','Cuisiner pour',`${batchN()} repas`,`<div class="rows" style="margin:0"><div class="row"><span>Cuisiner pour<small>Un plat couvre les repas suivants en restes</small></span><span class="step"><button data-batch="-1" aria-label="Moins">−</button><b>${batchN()}</b><button data-batch="1" aria-label="Plus">+</button></span></div>
+   sec('rythme','Cuisiner pour',`${batchN()} repas${S.cookAt&&S.cookAt!=='any'?' · '+COOKAT[S.cookAt].toLowerCase():''}`,`<div class="rows" style="margin:0"><div class="row"><span>Cuisiner pour<small>Un plat couvre les repas suivants en restes</small></span><span class="step"><button data-batch="-1" aria-label="Moins">−</button><b>${batchN()}</b><button data-batch="1" aria-label="Plus">+</button></span></div>
+     <div class="row" style="display:block"><span>Quand préfères-tu cuisiner ?<small>Les nouveaux plats tombent à ce moment-là, les restes ensuite. Sans restes disponibles, l'app propose un plat rapide.</small></span><div class="chips" style="margin-top:10px">${Object.entries(COOKAT).map(([k,v])=>`<button class="chip sm" data-cookat="${k}" aria-pressed="${(S.cookAt||'any')===k}">${v}</button>`).join('')}</div></div>
      <label class="row"><span>Petit-déjeuner</span><select data-fix="pd">${opt('pd',fx.pd)}</select></label>
      <label class="row"><span>Déjeuner</span><select data-fix="lunch">${opt('r',fx.lunch)}</select></label>
      <label class="row"><span>Dîner</span><select data-fix="din">${opt('r',fx.din)}</select></label></div><p class="small" style="margin:8px 2px 0">Choisis un plat pour le manger tous les jours, ou laisse « Varié ».</p>`)+
@@ -1029,7 +1034,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.dataset.set!==undefined&&PL){const k=+t.dataset.set,a=PL.done[PL.i]||[];PL.done[PL.i]=a.includes(k)?a.filter(x=>x!==k):[...a,k];renderPlayer();return}
   if(t.dataset.pl&&PL){const c=t.dataset.pl;if(c==='close'){PL=null;$('#player').hidden=true;return}if(c==='prev')PL.i--;if(c==='next')PL.i++;
     if(c==='finish'){S.done[PL.key]=true;PL=null;$('#player').hidden=true;renderAll();return}renderPlayer();$('#player').scrollTop=0;return}const ds=t.dataset;const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
-  if(ds.rf!==undefined)recF=recF.includes(ds.rf)?recF.filter(x=>x!==ds.rf):[...recF,ds.rf];else if(ds.rfopen)rfOpen=!rfOpen;else if(ds.rfood)recFood=ds.rfood==='__clear'?[]:recFood.includes(ds.rfood)?recFood.filter(x=>x!==ds.rfood):[...recFood,ds.rfood];else if(ds.unhide)S.hidden=[];else if(ds.vsel);else if(ds.eq)S.eq=tog(S.eq,ds.eq);else if(ds.sp)S.sports=tog(S.sports,ds.sp);else if(ds.food)S.foods=tog(S.foods,ds.food);else if(ds.rd)S.rem.days=tog(S.rem.days,+ds.rd);
+  if(ds.cookat)S.cookAt=ds.cookat;else if(ds.rf!==undefined)recF=recF.includes(ds.rf)?recF.filter(x=>x!==ds.rf):[...recF,ds.rf];else if(ds.rfopen)rfOpen=!rfOpen;else if(ds.rfood)recFood=ds.rfood==='__clear'?[]:recFood.includes(ds.rfood)?recFood.filter(x=>x!==ds.rfood):[...recFood,ds.rfood];else if(ds.unhide)S.hidden=[];else if(ds.vsel);else if(ds.eq)S.eq=tog(S.eq,ds.eq);else if(ds.sp)S.sports=tog(S.sports,ds.sp);else if(ds.food)S.foods=tog(S.foods,ds.food);else if(ds.rd)S.rem.days=tog(S.rem.days,+ds.rd);
   else if(ds.shop){S.shop[ds.shop]=!S.shop[ds.shop]}
   else if(ds.diet){S.diet=ds.diet}
   else if(ds.batch){S.batchN=Math.max(1,Math.min(4,batchN()+(+ds.batch)))}
@@ -1146,7 +1151,7 @@ scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!==
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){if(curV==='home'||curV==='sport'){const n=Math.max(RANGE[0],Math.min(RANGE[1],selOff+(dx<0?1:-1)));if(n!==selOff){selOff=n;renderAll();showSel();const a=[$('#sess'),$('#steps'),$('#v-'+curV)];a.forEach(x=>x&&x.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'}))}}else{const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}}},{passive:true});
 function showSel(){const tb=$('#tbls'),c=$(`#tbls .tc[data-off="${selOff}"]`);if(!tb||!c)return;const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left+8||cr.right>tr.right-8)tb.scrollTo({left:tb.scrollLeft+cr.left-tr.left-(tr.width-cr.width)/2,behavior:'smooth'})}
-const APPV='91';
+const APPV='92';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
