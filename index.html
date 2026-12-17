@@ -1171,7 +1171,7 @@ scr.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;if(g.dir!==
   if(sec){sec.style.transition='transform .25s ease-out';sec.style.transform='';setTimeout(()=>{sec.style.transition=''},260)}
   if(Math.abs(dx)>45){if(curV==='home'||curV==='sport'){const n=Math.max(RANGE[0],Math.min(RANGE[1],selOff+(dx<0?1:-1)));if(n!==selOff){selOff=n;renderAll();showSel();const a=[$('#sess'),$('#steps'),$('#v-'+curV)];a.forEach(x=>x&&x.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'}))}}else{const i=VIEWS.indexOf(curV)+(dx<0?1:-1);if(i>=0&&i<VIEWS.length)go(VIEWS[i])}}},{passive:true});
 function showSel(){const tb=$('#tbls'),c=$(`#tbls .tc[data-off="${selOff}"]`);if(!tb||!c)return;const cr=c.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(cr.left<tr.left+8||cr.right>tr.right-8)tb.scrollTo({left:tb.scrollLeft+cr.left-tr.left-(tr.width-cr.width)/2,behavior:'smooth'})}
-const APPV='96';
+const APPV='97';
 function checkUpdate(){try{fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV)location.replace('./?v='+m[1]+location.hash)}).catch(()=>{})}catch(e){}}
 if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})}
 function fixGap(){try{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const g=sa?Math.round((screen.height||0)-innerHeight):0;document.documentElement.style.setProperty('--vgap',(g>0&&g<140&&innerHeight<innerWidth*3?g:0)+'px')}catch(e){}}
@@ -1431,6 +1431,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-mcheck],[d
    if(row.classList.contains('open')){row.classList.remove('open');row.querySelector('.mr-in').style.transform='';return}
    if(row.dataset.sk){openAte(row.dataset.key);return}if(row.dataset.rid)openRec(+row.dataset.rid,+row.dataset.rv)},true);
 })();
+
+(()=>{let st=null;document.addEventListener('touchstart',e=>{st=e.touches[0].clientY},{passive:true,capture:true});
+ document.addEventListener('touchmove',e=>{const a=document.activeElement;if(!a||st==null)return;const tx=a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/range|checkbox|radio/.test(a.type));if(!tx||e.target===a)return;if(Math.abs(e.touches[0].clientY-st)>10)a.blur()},{passive:true,capture:true})})();
 addEventListener('hashchange',route);
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 renderAll();route();
